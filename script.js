@@ -117,5 +117,7 @@
       if (!card.hidden) card.classList.add('in');
     });
     document.querySelectorAll('.lab-group').forEach(g => { g.hidden = !g.querySelector('.lab-card:not([hidden])'); });
+    const row = c.parentElement;
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: row.scrollLeft + c.getBoundingClientRect().left - row.getBoundingClientRect().left - row.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
   }));
 })();
