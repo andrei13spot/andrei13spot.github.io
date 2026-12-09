@@ -105,3 +105,17 @@
     });
   }
 })();
+
+// AI Lab: show only the systems for the problem picked
+(function () {
+  const chips = document.querySelectorAll('.chip[data-f]');
+  chips.forEach(c => c.addEventListener('click', () => {
+    const f = c.dataset.f;
+    chips.forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
+    document.querySelectorAll('.lab-card[data-tags]').forEach(card => {
+      card.hidden = f !== 'all' && !card.dataset.tags.split(' ').includes(f);
+      if (!card.hidden) card.classList.add('in');
+    });
+    document.querySelectorAll('.lab-group').forEach(g => { g.hidden = !g.querySelector('.lab-card:not([hidden])'); });
+  }));
+})();

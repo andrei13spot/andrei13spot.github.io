@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lab | John Andrei Nañola</title>
+    <meta name="description" content="AI systems I run for a real estate business, plus free n8n templates: an AI visibility tracker, a walkthrough video editor, YouTube SEO for listing videos, a speed to lead flow and review requests.">
+    <meta property="og:title" content="AI Lab | John Andrei Nañola">
+    <meta property="og:description" content="AI systems I run for a real estate business, plus free n8n templates: an AI visibility tracker, a walkthrough video editor, YouTube SEO for listing videos, a speed to lead flow and review requests.">
+    <meta property="og:image" content="https://andrei13spot.github.io/headshot.jpg">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;450;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+    <a href="index.html" class="logo">Andrei<b>.</b></a>
+    <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="lab.html" aria-current="page">AI Lab</a></li><li><a href="skills.html">Skills</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+</header>
+<button class="menu-btn float-menu" data-menu aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+<aside class="drawer" aria-label="Menu">
+    <div>
+        <ul><li><a href="index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="lab.html">AI Lab</a></li><li><a href="skills.html">Skills</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+    </div>
+    <div class="small"><a href="https://www.linkedin.com/in/john-andrei-na%C3%B1ola/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/andrei13spot" target="_blank" rel="noopener">GitHub</a><a href="Nanola_Resume.pdf" target="_blank">Resume</a></div>
+</aside>
+
+<main id="main">
+<section class="page-head">
+    <h1>Systems that give you <em>time back.</em></h1>
+    <p>Some of these run every day in a real estate business. Others are n8n templates you can download and run with your own accounts. In every one, a person checks the work before it goes out.</p>
+</section>
+
+<section class="section">
+    <h2 class="lab-ask up">What's slowing you down?</h2>
+    <div class="chips up" role="group" aria-label="Show systems for one problem">
+        <button class="chip on" data-f="all" aria-pressed="true">Show everything</button>
+        <button class="chip" data-f="hours" aria-pressed="false">Losing hours to repeat work?</button>
+        <button class="chip" data-f="leads" aria-pressed="false">Leads slipping through?</button>
+        <button class="chip" data-f="ai" aria-pressed="false">Not showing up in AI search?</button>
+        <button class="chip" data-f="video" aria-pressed="false">Videos not getting views?</button>
+        <button class="chip" data-f="reviews" aria-pressed="false">Need more reviews?</button>
+    </div>
+
+    <div class="rules">
+        <div class="up"><h3>A person sends it</h3><p>AI drafts. Emails, texts and posts wait for a person to approve them.</p></div>
+        <div class="up"><h3>Save it first</h3><p>Leads and results go into a sheet before anything else runs.</p></div>
+        <div class="up"><h3>Code checks the AI</h3><p>Ranks, prices and rules are checked by plain code anyone can read.</p></div>
+        <div class="up"><h3>Problems speak up</h3><p>When a draft fails a check, a person gets a Slack message with the reason.</p></div>
+    </div>
+    <p class="legend up"><span class="st use">In use</span> runs in real work today. <span class="st tpl">n8n template</span> built and tested on sample data, not yet run on live accounts.</p>
+
+    <div class="lab-group">
+        <h2 class="up">Running in real work</h2>
+        <div class="lab-grid">
+        <article class="lab-card up" id="seller-updates" data-tags="hours">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Losing hours to repeat work?</span></div>
+            <h3>Seller updates that write themselves</h3>
+            <p>Every seller gets a clear update on their listing, and nobody starts from a blank page.</p>
+            <ol><li>Pulls new showings, feedback, web traffic and texts from the last few days.</li><li>Claude drafts a short update in the agent's own voice.</li><li>A QA agent checks the numbers and privacy.</li><li>The draft lands in Gmail. The agent reads it and sends it.</li></ol>
+            <p class="result"><b>85</b>seller updates drafted for approval</p>
+            <p class="check"><b>Human check:</b> nothing is ever sent on its own.</p>
+            <div class="lc-tools"><span>Claude</span><span>Gmail</span><span>ShowingTime</span><span>Quo</span><span>MCP</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="work.html#back-office">See the results</a></div>
+        </article>
+        <article class="lab-card up" id="tc" data-tags="hours">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Losing hours to repeat work?</span></div>
+            <h3>Transaction coordinator</h3>
+            <p>Runs a deal from signed contract to closing day.</p>
+            <ol><li>Reads the signed contract and flags anything that doesn't match.</li><li>Works out every deadline: inspection, appraisal, financing and closing.</li><li>Drafts the title, lender and client emails.</li><li>Adds each milestone to Follow Up Boss.</li></ol>
+            <p class="result"><b>100+</b>closed sides coordinated</p>
+            <p class="check"><b>Human check:</b> the agent approves every email and checks the dates against the contract.</p>
+            <div class="lc-tools"><span>Claude</span><span>Gmail</span><span>Follow Up Boss</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="work.html#operations">See the results</a></div>
+        </article>
+        <article class="lab-card up" id="walkthrough" data-tags="video">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Videos not getting views?</span></div>
+            <h3>Listing photos to walkthrough video</h3>
+            <p>Turns a listing's photos into a room by room walkthrough, the format that won our test.</p>
+            <ol><li>Pulls the listing photos with Apify.</li><li>Turns each room into a short clip with Higgsfield.</li><li>Stitches the clips into one walkthrough with ffmpeg.</li><li>After approval, posts to YouTube, Instagram, Facebook and TikTok in one step.</li></ol>
+            <p class="result"><b>235</b>posts in 45 days</p>
+            <p class="check"><b>Human check:</b> a person watches every video before it posts.</p>
+            <div class="lc-tools"><span>Apify</span><span>Higgsfield</span><span>ffmpeg</span><span>Claude</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="work.html#video">See the results</a><a class="pill-btn sm" href="#video-editor">Get the n8n version</a></div>
+        </article>
+        <article class="lab-card up" id="connectors" data-tags="hours leads">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Leads slipping through?</span></div>
+            <h3>CRM connectors for AI agents</h3>
+            <p>Custom Python connectors (MCP) that let AI agents read the CRM, the texts and the follow-up queue.</p>
+            <ol><li>Follow Up Boss for contacts, notes and tasks.</li><li>Quo for text messages.</li><li>HOME for the follow-up queue.</li><li>No more copying and pasting between tabs.</li></ol>
+            
+            <p class="check"><b>Human check:</b> agents can read and draft. A person approves what goes out.</p>
+            <div class="lc-tools"><span>Python</span><span>MCP</span><span>Follow Up Boss</span><span>Quo</span><span>HOME</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="work.html#crm">See the results</a></div>
+        </article>
+        </div>
+    </div>
+    <div class="lab-group">
+        <h2 class="up">Free n8n templates</h2>
+        <p class="mute up">Download the file, import it into n8n, connect your own accounts. Each file has setup notes inside.</p>
+        <div class="lab-grid">
+        <article class="lab-card up" id="ai-tracker" data-tags="ai">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Not showing up in AI search?</span></div>
+            <h3>AI visibility tracker</h3>
+            <p>Asks ChatGPT the questions your clients ask, every Monday, and tracks where your name shows up.</p>
+            <ol><li>Asks each question with web search turned on.</li><li>Plain code finds your spot in the answer: #1, #2 or not named.</li><li>Saves the result and the full answer to a Google Sheet.</li><li>Sends a Slack alert if you drop out of the top 2.</li></ol>
+            
+            <p class="check"><b>Human check:</b> AI answers change week to week, so a person reads the trend, not one answer.</p>
+            <div class="lc-tools"><span>n8n</span><span>ChatGPT</span><span>Google Sheets</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/ai-visibility-tracker.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#ai-search">See the case study</a></div>
+        </article>
+        <article class="lab-card up" id="youtube" data-tags="video">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Videos not getting views?</span></div>
+            <h3>YouTube SEO for listing videos</h3>
+            <p>A short form in. A YouTube title, description and tags out, checked against your channel's rules.</p>
+            <ol><li>Fill in the address, price and best features.</li><li>Claude writes the title, description and tags from those facts only.</li><li>Code checks the rules: neighborhood first, price unchanged, your link and your 3 hashtags.</li><li>Drafts that pass go to an approval sheet. Drafts that fail go to Slack with the reason.</li></ol>
+            
+            <p class="check"><b>Human check:</b> nothing uploads on its own.</p>
+            <div class="lc-tools"><span>n8n</span><span>Claude</span><span>Google Sheets</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/youtube-seo-for-listing-videos.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#video">See the case study</a></div>
+        </article>
+        <article class="lab-card up" id="video-editor" data-tags="video hours">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Videos not getting views?</span></div>
+            <h3>Automated walkthrough video editor</h3>
+            <p>Paste a listing link. Get a room by room walkthrough video and a caption draft back.</p>
+            <ol><li>Pulls the listing photos with Apify and keeps up to 8 rooms in order.</li><li>Turns each photo into a 5 second clip with an image to video API, like Higgsfield.</li><li>Waits until every clip is done, then ffmpeg stitches them in room order.</li><li>Claude drafts the caption. The video and caption go to Slack for review.</li></ol>
+            
+            <p class="check"><b>Human check:</b> a person watches the whole video before it posts.</p>
+            <div class="lc-tools"><span>n8n</span><span>Apify</span><span>Higgsfield</span><span>ffmpeg</span><span>Claude</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/listing-photos-to-walkthrough-video.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#video">See the case study</a></div>
+        </article>
+        <article class="lab-card up" id="leads" data-tags="leads">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Leads slipping through?</span></div>
+            <h3>New web lead to Follow Up Boss</h3>
+            <p>Every website lead is saved, checked and in the CRM before anyone has to think about it.</p>
+            <ol><li>Your website form sends the lead.</li><li>It's saved to a sheet before anything else runs.</li><li>Spam is filtered, then the person is created in Follow Up Boss.</li><li>Claude drafts a first text. The agent gets the lead and the draft in Slack.</li></ol>
+            
+            <p class="check"><b>Human check:</b> the agent sends the first text, not the AI.</p>
+            <div class="lc-tools"><span>n8n</span><span>Follow Up Boss</span><span>Claude</span><span>Google Sheets</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/new-web-lead-to-follow-up-boss.json" download>Get the n8n file</a></div>
+        </article>
+        <article class="lab-card up" id="reviews" data-tags="reviews">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Need more reviews?</span></div>
+            <h3>Review requests after closing</h3>
+            <p>Built on the personal asks that took my client from 9 to 45 Google reviews.</p>
+            <ol><li>Every morning, finds clients who closed a week ago.</li><li>Skips anyone already asked or marked do not ask.</li><li>Writes a Gmail draft with your review link.</li><li>A person adds one personal line and sends it.</li></ol>
+            
+            <p class="check"><b>Human check:</b> every request is personal and sent by a person.</p>
+            <div class="lc-tools"><span>n8n</span><span>Google Sheets</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/review-requests-after-closing.json" download>Get the n8n file</a></div>
+        </article>
+        </div>
+    </div>
+</section>
+
+<section class="section soft">
+    <div class="offer">
+        <div class="up">
+            <h2 class="big-title">Want one set up <em>for you?</em></h2>
+            <p class="mute">Tell me the task that eats your week. I'll tell you if it's worth automating, what it would take, and what should stay with a person.</p>
+        </div>
+        <div class="offer-box up">
+            <span class="st tpl">Free</span>
+            <h3>AI visibility check</h3>
+            <p>Send me 5 questions your clients ask. I'll run them through ChatGPT, Perplexity and Google AI Mode and send you what they say, with 3 fixes.</p>
+            <a class="pill-btn solid sm" href="mailto:amphibians46@gmail.com?subject=AI%20visibility%20check">Ask for a check</a>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer class="footer">
+    <h2 class="up"><img src="headshot.jpg" alt="">Let's work<br>together</h2>
+    <div class="fline"><a class="round" href="mailto:amphibians46@gmail.com">Say hi</a></div>
+    <div class="links">
+        <a class="pill-btn" href="mailto:amphibians46@gmail.com">amphibians46@gmail.com</a>
+        <a class="pill-btn" href="tel:+639657221807">+63 965 722 1807</a>
+    </div>
+    <div class="meta">
+        <div><b>UPDATED</b>December 2026</div>
+        <div><b>FIND ME</b><a href="https://www.linkedin.com/in/john-andrei-na%C3%B1ola/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/andrei13spot" target="_blank" rel="noopener">GitHub</a> · <a href="Nanola_Resume.pdf" target="_blank">Resume</a></div>
+    </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
