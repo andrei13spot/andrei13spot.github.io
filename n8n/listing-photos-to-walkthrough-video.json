@@ -1,0 +1,426 @@
+{
+  "name": "Listing photos to walkthrough video",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New walkthrough video",
+        "formDescription": "Paste the listing link. The workflow pulls the photos, turns each room into a short clip, stitches them into one video and drafts the caption. A person watches it before it posts.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Listing link",
+              "placeholder": "https://www.zillow.com/homedetails/...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Address",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Neighborhood",
+              "placeholder": "Golden Gate Estates",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Price",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "288cbf99-b894-5225-bc99-8e3ec7e03eca",
+      "name": "Listing form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "30371e99-1c77-5019-a0e6-9f1e8d2b0107"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_ZILLOW_ACTOR_ID/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startUrls: [{ url: $json['Listing link'] }] }) }}",
+        "options": {}
+      },
+      "id": "05971cad-66c6-5173-b634-bf1309493f24",
+      "name": "Pull the listing photos (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keeps up to 8 photos in listing order, one per room, no repeats.\nconst MAX_CLIPS = 8;\nconst home = $input.first().json;\nconst urls = [];\nconst add = u => { if (typeof u === 'string' && /^https:\\/\\//.test(u) && !urls.includes(u)) urls.push(u); };\n(home.photos || []).forEach(p => add(typeof p === 'string' ? p : (p.url || p.href)));\n(home.originalPhotos || []).forEach(p => {\n  const jpg = p.mixedSources && p.mixedSources.jpeg;\n  if (jpg && jpg.length) add(jpg[jpg.length - 1].url);\n});\nadd(home.imgSrc);\nif (!urls.length) throw new Error('No photos found. Check the listing link and the Apify actor.');\nreturn urls.slice(0, MAX_CLIPS).map((image, i) => ({ json: { order: i + 1, image } }));"
+      },
+      "id": "bd9b0c02-def1-5a9f-be37-29b3eebe2a45",
+      "name": "Pick the room photos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_IMAGE_TO_VIDEO_API/v1/image-to-video",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ image_url: $json.image, duration: 5, prompt: 'Slow, steady camera move through the room, like a real walkthrough. Keep the room exactly as it is. No people, no text, no new furniture.' }) }}",
+        "options": {}
+      },
+      "id": "c17b1a2c-245d-5e19-b56c-145a0ae41673",
+      "name": "Make a clip from each photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Video APIs work in the background. Save each job so we can check on it.\nconst photos = $('Pick the room photos').all();\nreturn $input.all().map((item, i) => {\n  const r = item.json;\n  const jobId = r.id || r.job_id || r.request_id || (r.data && r.data.id);\n  if (!jobId) throw new Error('The video API did not return a job id for photo ' + (i + 1));\n  return { json: { order: photos[i].json.order, jobId, statusUrl: 'https://YOUR_IMAGE_TO_VIDEO_API/v1/jobs/' + jobId } };\n});"
+      },
+      "id": "766adac9-6b4e-5e13-9b91-ee2ab5ba6131",
+      "name": "Keep the job ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 90,
+        "unit": "seconds"
+      },
+      "id": "74a7e300-d3f2-5693-948a-327549c31b08",
+      "name": "Wait 90 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.statusUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "16f8f3a0-8216-5396-898b-86c4ffa864c3",
+      "name": "Check each clip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Plain code checks every clip. Fails loudly instead of waiting forever.\nconst MAX_CHECKS = 20;\nconst jobs = $('Wait 90 seconds').all();\nconst DONE = ['completed', 'succeeded', 'success', 'done'];\nconst FAILED = ['failed', 'error', 'canceled', 'cancelled'];\nconst rows = $input.all().map((item, i) => {\n  const r = item.json;\n  const status = String(r.status || (r.data && r.data.status) || '').toLowerCase();\n  const video = r.video_url || (r.output && r.output.video_url) || (r.data && r.data.video_url) || r.url || '';\n  return { ...jobs[i].json, status, video };\n});\nconst bad = rows.find(r => FAILED.includes(r.status));\nif (bad) throw new Error('Clip ' + bad.order + ' failed at the video API');\nif ($runIndex >= MAX_CHECKS) throw new Error('Clips still not done after ' + MAX_CHECKS + ' checks');\nconst allDone = rows.every(r => DONE.includes(r.status) && /^https:\\/\\//.test(r.video));\nreturn rows.map(r => ({ json: { ...r, allDone } }));"
+      },
+      "id": "49716715-bebe-573a-8882-d6ddb3481a32",
+      "name": "Are all clips done?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "2647b1ae-7c03-5ddf-a4c8-476d6929965f",
+              "leftValue": "={{ $json.allDone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d5675628-7519-5a13-8b4d-162664328ec9",
+      "name": "All done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Puts the clips in room order and writes the ffmpeg command.\nconst form = $('Listing form').first().json;\nconst clips = $input.all().map(i => i.json).sort((a, b) => a.order - b.order);\nconst safe = u => /^https:\\/\\/[^\\s\"'`$\\\\]+$/.test(u);\nif (!clips.every(c => safe(c.video))) throw new Error('A clip link looks unsafe, stopping.');\nconst slug = String(form['Address']).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'listing';\nconst dir = '/tmp/walkthrough-' + slug;\nconst pad = n => String(n).padStart(2, '0');\nconst downloads = clips.map(c => `curl -sfL \"${c.video}\" -o clip${pad(c.order)}.mp4`).join(' && ');\nconst list = clips.map(c => `file 'clip${pad(c.order)}.mp4'`).join('\\\\n');\nconst vf = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30';\nconst command = `set -e; mkdir -p ${dir}; cd ${dir}; ${downloads}; printf \"${list}\\\\n\" > list.txt; ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -vf \"${vf}\" -c:v libx264 -pix_fmt yuv420p -an walkthrough.mp4; echo ${dir}/walkthrough.mp4`;\nreturn [{ json: { address: form['Address'], neighborhood: form['Neighborhood'], price: form['Price'], clips: clips.length, command } }];"
+      },
+      "id": "83406056-1361-55af-83e9-e4ffae635759",
+      "name": "Build the edit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "id": "c27f122c-87ea-5c26-aa20-810add468e4c",
+      "name": "Stitch with ffmpeg",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 400, messages: [{ role: 'user', content: 'Write a short social caption for a real estate walkthrough video. Start with the neighborhood name: ' + $('Build the edit').first().json.neighborhood + '. Mention the price ' + $('Build the edit').first().json.price + ' and the address ' + $('Build the edit').first().json.address + '. Two short lines, plain words, no em dashes. End with: YOUR_WEBSITE then #YourHashtag1 #YourHashtag2 #YourHashtag3. Return only the caption.' }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "4406750d-dc00-5226-bc9b-a7a985cb2006",
+      "name": "Draft the caption",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#videos",
+          "mode": "name"
+        },
+        "text": "=Walkthrough for {{ $('Build the edit').first().json.address }} is ready ({{ $('Build the edit').first().json.clips }} rooms): {{ $('Stitch with ffmpeg').first().json.stdout }}\n\nCaption draft:\n{{ $json.content[0].text }}\n\nWatch the whole video before it posts.",
+        "otherOptions": {}
+      },
+      "id": "e76c5479-3662-55c7-88a5-ade18b3c0793",
+      "name": "Send for review in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Listing photos to walkthrough video\nThe n8n version of the editor I run with Apify, Higgsfield and ffmpeg. Paste a listing link. It pulls the photos, turns each room into a 5 second clip, waits until every clip is done, stitches them in room order and drafts the caption. A person watches it before anything posts.\n\n**Setup**\n1. Self-hosted n8n with ffmpeg and curl installed. The Execute Command node must be allowed.\n2. **Pull the listing photos**: Header Auth, name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`. Put your Zillow actor ID in the URL.\n3. **Make a clip / Check each clip**: your image to video API (Higgsfield or similar). Set its URLs and key. Field names differ by API, so check **Keep the job ids** and **Are all clips done?**.\n4. **Draft the caption**: Header Auth `x-api-key`, your Anthropic key. Add your site and hashtags.\n5. **Send for review**: connect Slack.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 470,
+        "width": 560
+      },
+      "id": "7e3755bb-701c-5532-b7d9-74ffaa2f4280",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -230
+      ]
+    }
+  ],
+  "connections": {
+    "Listing form": {
+      "main": [
+        [
+          {
+            "node": "Pull the listing photos (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull the listing photos (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Pick the room photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick the room photos": {
+      "main": [
+        [
+          {
+            "node": "Make a clip from each photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make a clip from each photo": {
+      "main": [
+        [
+          {
+            "node": "Keep the job ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the job ids": {
+      "main": [
+        [
+          {
+            "node": "Wait 90 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 90 seconds": {
+      "main": [
+        [
+          {
+            "node": "Check each clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each clip": {
+      "main": [
+        [
+          {
+            "node": "Are all clips done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Are all clips done?": {
+      "main": [
+        [
+          {
+            "node": "All done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All done?": {
+      "main": [
+        [
+          {
+            "node": "Build the edit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 90 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the edit": {
+      "main": [
+        [
+          {
+            "node": "Stitch with ffmpeg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stitch with ffmpeg": {
+      "main": [
+        [
+          {
+            "node": "Draft the caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft the caption": {
+      "main": [
+        [
+          {
+            "node": "Send for review in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

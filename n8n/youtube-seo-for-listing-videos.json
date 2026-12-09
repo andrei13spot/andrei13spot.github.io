@@ -1,0 +1,285 @@
+{
+  "name": "YouTube SEO for listing videos",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New listing video",
+        "formDescription": "Fill this in when a walkthrough video is ready. AI writes the YouTube title, description and tags. A person approves them before upload.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Address",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Neighborhood",
+              "placeholder": "Golden Gate Estates",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Price",
+              "placeholder": "$650,000",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Beds"
+            },
+            {
+              "fieldLabel": "Baths"
+            },
+            {
+              "fieldLabel": "Living area (sq ft)"
+            },
+            {
+              "fieldLabel": "Best features",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video file link",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c447164-fe03-5940-ada9-69d0a993c385",
+      "name": "Video details form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "009170b6-4a4b-5d1d-9bd2-7c95dc666239"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Your rules. Every video follows the same ones, so search learns what the channel is about.\nconst RULES = {\n  city: 'Naples FL',\n  site: 'https://yourwebsite.com',\n  hashtags: ['#NaplesRealEstate', '#GoldenGateEstates', '#YourName'],\n};\nconst f = $json;\nconst facts = `Address: ${f['Address']}\\nNeighborhood: ${f['Neighborhood']}\\nPrice: ${f['Price']}\\nBeds: ${f['Beds'] || 'n/a'}\\nBaths: ${f['Baths'] || 'n/a'}\\nLiving area: ${f['Living area (sq ft)'] || 'n/a'} sq ft\\nBest features: ${f['Best features']}`;\nconst prompt = `You write YouTube metadata for a real estate walkthrough video.\nFacts (use only these, never add facts):\n${facts}\n\nRules:\n- Title: under 70 characters. It must start with \"${f['Neighborhood']}\". Include the home type or one standout feature.\n- Description: first sentence names ${f['Neighborhood']}, ${RULES.city} and the price. Then 3 short lines on the best features. Then this link on its own line: ${RULES.site}. Last line: ${RULES.hashtags.join(' ')}\n- Tags: 8 to 15 search phrases people type, like \"${f['Neighborhood']} homes for sale\".\n- Describe the home, never the kind of buyer who should live there (fair housing).\n- Plain words. No em dashes.\n\nReturn only JSON: {\"title\": \"...\", \"description\": \"...\", \"tags\": [\"...\"]}`;\nreturn { json: { ...f, rules: RULES, prompt } };"
+      },
+      "id": "951385f5-bb5d-589b-b6d7-906f49a40845",
+      "name": "Your channel rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1200, messages: [{ role: 'user', content: $json.prompt }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "ee20d894-2777-5fc6-b47e-a12822eaa0ec",
+      "name": "Claude writes the metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Code checks the AI's work before a person sees it.\nconst src = $('Your channel rules').item.json;\nconst raw = ($json.content && $json.content[0] && $json.content[0].text) || '';\nlet meta = null;\ntry { meta = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) { meta = null; }\nconst problems = [];\nif (!meta) {\n  problems.push('The AI did not return clean JSON');\n} else {\n  const hood = String(src['Neighborhood']).toLowerCase();\n  const all = meta.title + ' ' + meta.description + ' ' + (meta.tags || []).join(' ');\n  if (meta.title.length > 70) problems.push('Title is over 70 characters');\n  if (!meta.title.toLowerCase().startsWith(hood)) problems.push('Title does not start with the neighborhood');\n  if (!meta.description.includes(src.rules.site)) problems.push('Description is missing the website link');\n  for (const h of src.rules.hashtags) { if (!meta.description.includes(h)) problems.push('Missing hashtag ' + h); }\n  const digits = String(src['Price']).replace(/[^0-9]/g, '');\n  if (digits && !meta.description.replace(/[^0-9]/g, '').includes(digits)) problems.push('Price is missing or changed');\n  if (/[\\u2013\\u2014]/.test(all)) problems.push('Has an em dash');\n  if ((meta.tags || []).join(',').length > 500) problems.push('Tags are over 500 characters');\n}\nreturn { json: {\n  date: new Date().toISOString().slice(0, 10),\n  address: src['Address'],\n  video: src['Video file link'],\n  title: meta ? meta.title : '',\n  description: meta ? meta.description : '',\n  tags: meta ? (meta.tags || []).join(', ') : '',\n  status: 'Waiting for approval',\n  ok: problems.length === 0,\n  problems: problems.join('; '),\n} };"
+      },
+      "id": "79841f5a-56a0-50f8-aa18-eb1ab8020ec0",
+      "name": "Check the SEO rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "73cce64a-0df1-5e34-8296-db37bd4e6686",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b9fe2e81-6b40-5c06-846e-88073c8fbfd4",
+      "name": "Passed every rule?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Video queue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "75187868-c316-5bdb-9073-c2487e0b1c27",
+      "name": "Add to the approval sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#videos",
+          "mode": "name"
+        },
+        "text": "=The YouTube draft for {{ $json.address }} needs a fix: {{ $json.problems }}",
+        "otherOptions": {}
+      },
+      "id": "f2d84f7b-18d5-5eac-aa04-c65d105e456c",
+      "name": "Ask a person to fix it",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## YouTube SEO for listing videos\nA person fills a short form. Claude writes the title, description and tags. Code checks the rules: neighborhood first in the title, price unchanged, website link and the same hashtags every time. Good drafts go to a sheet for approval. Nothing uploads on its own.\n\n**Setup**\n1. Edit **Your channel rules**: city, website and your 3 hashtags.\n2. **Claude writes the metadata**: add a Header Auth credential. Name `x-api-key`, value your Anthropic key.\n3. **Add to the approval sheet**: tab `Video queue` with columns date, address, video, title, description, tags, status.\n4. **Ask a person to fix it**: connect Slack.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 430,
+        "width": 520
+      },
+      "id": "cd1ef2d8-9e23-5d20-a483-6a3e7854049c",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -180
+      ]
+    }
+  ],
+  "connections": {
+    "Video details form": {
+      "main": [
+        [
+          {
+            "node": "Your channel rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your channel rules": {
+      "main": [
+        [
+          {
+            "node": "Claude writes the metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude writes the metadata": {
+      "main": [
+        [
+          {
+            "node": "Check the SEO rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the SEO rules": {
+      "main": [
+        [
+          {
+            "node": "Passed every rule?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed every rule?": {
+      "main": [
+        [
+          {
+            "node": "Add to the approval sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a person to fix it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,207 @@
+{
+  "name": "Review requests after closing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "20d87880-13a5-5b74-bd6b-823db45fb652",
+      "name": "Every morning at 9",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Closings",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "b3c83d5e-4418-5baa-9fcc-1c521faaec93",
+      "name": "Read the closings sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sheet columns: First name, Email, Close date, Do not ask, Review draft made\nconst DAYS_AFTER = 7;\nconst cutoff = new Date(Date.now() - DAYS_AFTER * 86400000);\nreturn $input.all().filter(r => {\n  const j = r.json;\n  const closed = new Date(j['Close date']);\n  return j['Email'] && !isNaN(closed) && closed <= cutoff\n    && !j['Review draft made'] && String(j['Do not ask'] || '').toLowerCase() !== 'yes';\n});"
+      },
+      "id": "862dac1d-fc5c-5db9-a535-a3b23d7b3c9d",
+      "name": "Closed a week ago, not asked yet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Thank you, {{ $json['First name'] }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json['First name'] }},\n\nIt was a real pleasure working with you. [Add one personal line about their move here.]\n\nIf you have a minute, a short Google review would mean a lot to me. It helps other families find someone they can trust:\nPASTE_YOUR_GOOGLE_REVIEW_LINK\n\nThank you again,\nYOUR NAME",
+        "options": {
+          "sendTo": "={{ $json['Email'] }}"
+        }
+      },
+      "id": "2998e9af-8351-5a63-b08f-2641e2d79f62",
+      "name": "Draft a personal note in Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Closings",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Closed a week ago, not asked yet').item.json.row_number }}",
+            "Review draft made": "={{ $today.toISODate() }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Review draft made",
+              "displayName": "Review draft made",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "772ac2b8-620b-55dc-a326-8c96268c4a38",
+      "name": "Mark the draft as made",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Review requests after closing\nEvery morning it finds clients who closed a week ago and haven't been asked yet. It writes a Gmail draft. A person adds one personal line and sends it. Personal asks are what got my client from 9 to 45 Google reviews.\n\n**Setup**\n1. Make a `Closings` tab with columns: First name, Email, Close date, Do not ask, Review draft made.\n2. Connect Google Sheets and Gmail.\n3. Paste your Google review link and name into **Draft a personal note**.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 380,
+        "width": 520
+      },
+      "id": "b5544f5d-2e1a-5542-bec6-28d66aadd080",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning at 9": {
+      "main": [
+        [
+          {
+            "node": "Read the closings sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the closings sheet": {
+      "main": [
+        [
+          {
+            "node": "Closed a week ago, not asked yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Closed a week ago, not asked yet": {
+      "main": [
+        [
+          {
+            "node": "Draft a personal note in Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft a personal note in Gmail": {
+      "main": [
+        [
+          {
+            "node": "Mark the draft as made",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,260 @@
+{
+  "name": "New web lead to Follow Up Boss",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "9bdb4575-47fe-552f-adc9-8adfe91e5749",
+      "name": "Website form sends a lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a3f55e35-defe-5654-b111-7f1d91325507"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $json.body || $json;\nconst name = String(b.name || '').trim();\nconst email = String(b.email || '').trim().toLowerCase();\nconst phone = String(b.phone || '').replace(/[^0-9+]/g, '');\nconst message = String(b.message || '').trim();\nconst reasons = [];\nif (b.website_hp) reasons.push('Hidden spam field was filled');\nif (!email && phone.replace(/[^0-9]/g, '').length < 10) reasons.push('No way to contact them');\nif ((message.match(/https?:\\/\\//g) || []).length > 1) reasons.push('Message is full of links');\nconst [first, ...rest] = name.split(/\\s+/);\nreturn { json: {\n  received: new Date().toISOString(), first: first || '', last: rest.join(' '), email, phone, message,\n  source: b.source || 'Website', page: b.page || '', spam: reasons.length > 0, reasons: reasons.join('; '),\n} };"
+      },
+      "id": "26d5e129-fe54-53f4-90a9-b795adb7f677",
+      "name": "Clean and check the lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "2ae540b4-02de-55b2-8d58-71eaa3f550d5",
+      "name": "Save the lead first",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "562d2a9b-729d-5149-977c-0e0adb05759e",
+              "leftValue": "={{ !$('Clean and check the lead').item.json.spam }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "667cd890-0c53-50ce-b04b-4a70b4b66b94",
+      "name": "Real lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.followupboss.com/v1/events",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => { const l = $('Clean and check the lead').item.json; return { source: l.source, system: 'n8n', type: 'General Inquiry', message: l.message, description: l.page, person: { firstName: l.first, lastName: l.last, emails: l.email ? [{ value: l.email }] : [], phones: l.phone ? [{ value: l.phone }] : [] } }; })()) }}",
+        "options": {}
+      },
+      "id": "e6bc2363-7e51-55a4-b0b3-11dac24cbd38",
+      "name": "Send to Follow Up Boss",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: 'Write a first text message from a real estate agent to a new lead. Under 300 characters. Friendly and plain. Thank them, answer nothing you are unsure of, ask one simple question about their timing. No em dashes. Return only the text. Lead name: ' + $('Clean and check the lead').item.json.first + '. Their message: ' + $('Clean and check the lead').item.json.message }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "978055da-1ef8-543c-9d38-c4f674220655",
+      "name": "Draft the first text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#new-leads",
+          "mode": "name"
+        },
+        "text": "=New lead: {{ $('Clean and check the lead').item.json.first }} {{ $('Clean and check the lead').item.json.last }}, {{ $('Clean and check the lead').item.json.phone }}, {{ $('Clean and check the lead').item.json.email }} (from {{ $('Clean and check the lead').item.json.source }})\nThey said: {{ $('Clean and check the lead').item.json.message }}\n\nSuggested first text, check it before you send:\n{{ $json.content[0].text }}",
+        "otherOptions": {}
+      },
+      "id": "fc21f8f8-2cce-5900-b461-e3e5cda04a89",
+      "name": "Tell the agent in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New web lead to Follow Up Boss\nYour website form posts to this workflow. It cleans the lead, saves it to a sheet before anything else, filters spam, creates the person in Follow Up Boss and drafts a first text. The agent gets it all in Slack and sends the text themselves.\n\n**Setup**\n1. Point your form at the webhook URL. Send name, email, phone, message, source, page. Add a hidden field `website_hp` as a spam trap.\n2. **Save the lead first**: tab `Leads`.\n3. **Send to Follow Up Boss**: Basic Auth credential, your FUB API key as the user name, password blank.\n4. **Draft the first text**: Header Auth, name `x-api-key`, your Anthropic key.\n5. **Tell the agent in Slack**: connect Slack.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 450,
+        "width": 520
+      },
+      "id": "423ef501-56ba-513f-9818-039fc9801d26",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Website form sends a lead": {
+      "main": [
+        [
+          {
+            "node": "Clean and check the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean and check the lead": {
+      "main": [
+        [
+          {
+            "node": "Save the lead first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the lead first": {
+      "main": [
+        [
+          {
+            "node": "Real lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Real lead?": {
+      "main": [
+        [
+          {
+            "node": "Send to Follow Up Boss",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Follow Up Boss": {
+      "main": [
+        [
+          {
+            "node": "Draft the first text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft the first text": {
+      "main": [
+        [
+          {
+            "node": "Tell the agent in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

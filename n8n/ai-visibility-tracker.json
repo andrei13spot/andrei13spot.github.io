@@ -1,0 +1,249 @@
+{
+  "name": "AI visibility tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "20241499-fad8-52a3-bd6d-f4eb53f7f956",
+      "name": "Every Monday at 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. The name AI should mention. 2. The questions your clients really ask.\nconst CLIENT = 'Your Name';\nconst QUESTIONS = [\n  'Who is the best realtor to sell a home in Golden Gate Estates, Naples FL?',\n  'Best Spanish speaking realtor in Naples FL to sell my house?',\n  'Who should I hire to sell acreage in Golden Gate Estates?',\n];\nreturn QUESTIONS.map(question => ({ json: { client: CLIENT, question } }));"
+      },
+      "id": "e14c947f-eb35-50b8-b378-e600a2a2789d",
+      "name": "Your questions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4.1', tools: [{ type: 'web_search_preview' }], input: $json.question }) }}",
+        "options": {}
+      },
+      "id": "448f40e0-73ca-5f34-811f-c05263f377a3",
+      "name": "Ask ChatGPT with web search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Plain code, not AI, decides the rank, so anyone can check it.\nconst asked = $('Your questions').all();\nreturn $input.all().map((item, i) => {\n  const r = item.json;\n  let text = r.output_text || '';\n  if (!text && Array.isArray(r.output)) {\n    for (const o of r.output) {\n      if (o.type !== 'message') continue;\n      for (const c of (o.content || [])) { if (c.type === 'output_text') text += c.text; }\n    }\n  }\n  const { client, question } = asked[i].json;\n  const name = client.toLowerCase();\n  const picks = text.split('\\n').filter(l => /^\\s*(\\d+[.)]|[-*])\\s+/.test(l));\n  const spot = picks.findIndex(l => l.toLowerCase().includes(name));\n  let rank = spot >= 0 ? spot + 1 : 0;\n  if (rank === 0 && text.toLowerCase().includes(name)) { rank = 99; }\n  const status = rank === 0 ? 'Not named' : rank === 99 ? 'Named, not in the list' : '#' + rank;\n  return { json: { date: new Date().toISOString().slice(0, 10), question, client, rank, status, answer: text.slice(0, 1500) } };\n});"
+      },
+      "id": "980ca95b-5b06-5424-97de-3c71991c7d8b",
+      "name": "Find the client rank",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "AI visibility",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d30cd647-2f2b-5599-91ad-4d1498a305c0",
+      "name": "Save to the tracker sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a62f06fc-5d70-5db1-bc9b-47245ec0dc45",
+              "leftValue": "={{ $('Find the client rank').item.json.rank === 0 || $('Find the client rank').item.json.rank > 2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "05ae17f1-0e5e-506d-be58-39eab0f98a3d",
+      "name": "Not in the top 2?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#ai-visibility",
+          "mode": "name"
+        },
+        "text": "=AI search check: {{ $('Find the client rank').item.json.status }} for \"{{ $('Find the client rank').item.json.question }}\". The full answer is in the tracker sheet.",
+        "otherOptions": {}
+      },
+      "id": "bb7f3e42-8f6b-526a-b22a-2276209572e8",
+      "name": "Alert in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI visibility tracker\nEvery Monday it asks ChatGPT (with web search) the questions your clients ask, finds where your name shows up, saves it to a sheet and pings Slack if you drop out of the top 2.\n\n**Setup**\n1. Edit **Your questions**: your name and 3 to 10 real client questions.\n2. **Ask ChatGPT**: add a Header Auth credential. Name `Authorization`, value `Bearer YOUR_OPENAI_KEY`.\n3. **Save to the tracker sheet**: connect Google Sheets, paste your sheet ID, make a tab called `AI visibility` with columns date, question, client, rank, status, answer.\n4. **Alert in Slack**: connect Slack and pick a channel.\n\nAI answers change week to week. That is why it runs every week and keeps the history.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 420,
+        "width": 520
+      },
+      "id": "a17937fc-dc72-58c2-81eb-991658887c0f",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 8am": {
+      "main": [
+        [
+          {
+            "node": "Your questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your questions": {
+      "main": [
+        [
+          {
+            "node": "Ask ChatGPT with web search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask ChatGPT with web search": {
+      "main": [
+        [
+          {
+            "node": "Find the client rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the client rank": {
+      "main": [
+        [
+          {
+            "node": "Save to the tracker sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to the tracker sheet": {
+      "main": [
+        [
+          {
+            "node": "Not in the top 2?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not in the top 2?": {
+      "main": [
+        [
+          {
+            "node": "Alert in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
