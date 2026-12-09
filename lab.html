@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Lab | John Andrei Nañola</title>
-    <meta name="description" content="AI systems I run for a real estate business, plus free n8n templates: an AI visibility tracker, a walkthrough video editor, YouTube SEO for listing videos, a speed to lead flow and review requests.">
+    <meta name="description" content="Real estate automation I run, plus 9 free n8n templates: public records prospecting, CMA comps, market email blasts, a walkthrough video editor, YouTube SEO, AI visibility tracking and more.">
     <meta property="og:title" content="AI Lab | John Andrei Nañola">
-    <meta property="og:description" content="AI systems I run for a real estate business, plus free n8n templates: an AI visibility tracker, a walkthrough video editor, YouTube SEO for listing videos, a speed to lead flow and review requests.">
+    <meta property="og:description" content="Real estate automation I run, plus 9 free n8n templates: public records prospecting, CMA comps, market email blasts, a walkthrough video editor, YouTube SEO, AI visibility tracking and more.">
     <meta property="og:image" content="https://andrei13spot.github.io/headshot.jpg">
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,33 +39,64 @@
     <h2 class="lab-ask up">What's slowing you down?</h2>
     <div class="chips up" role="group" aria-label="Show systems for one problem">
         <button class="chip on" data-f="all" aria-pressed="true">Show everything</button>
+        <button class="chip" data-f="listings" aria-pressed="false">Need more listings?</button>
+        <button class="chip" data-f="email" aria-pressed="false">Email campaigns that land?</button>
         <button class="chip" data-f="hours" aria-pressed="false">Losing hours to repeat work?</button>
-        <button class="chip" data-f="leads" aria-pressed="false">Leads slipping through?</button>
-        <button class="chip" data-f="ai" aria-pressed="false">Not showing up in AI search?</button>
         <button class="chip" data-f="video" aria-pressed="false">Videos not getting views?</button>
-        <button class="chip" data-f="reviews" aria-pressed="false">Need more reviews?</button>
+        <button class="chip" data-f="ai" aria-pressed="false">Not showing up in AI search?</button>
+        <button class="chip" data-f="leads" aria-pressed="false">Leads slipping through?</button>
     </div>
 
     <div class="rules">
         <div class="up"><h3>A person sends it</h3><p>AI drafts. Emails, texts and posts wait for a person to approve them.</p></div>
-        <div class="up"><h3>Save it first</h3><p>Leads and results go into a sheet before anything else runs.</p></div>
-        <div class="up"><h3>Code checks the AI</h3><p>Ranks, prices and rules are checked by plain code anyone can read.</p></div>
-        <div class="up"><h3>Problems speak up</h3><p>When a draft fails a check, a person gets a Slack message with the reason.</p></div>
+        <div class="up"><h3>Code checks the AI</h3><p>Prices, ranks and dates are worked out by plain code. AI never makes up a number.</p></div>
+        <div class="up"><h3>Reads like a person</h3><p>Every email goes through a voice check for AI phrases, long sentences and em dashes.</p></div>
+        <div class="up"><h3>Stays out of spam</h3><p>Opt-outs removed, a real footer, small batches from your own inbox.</p></div>
     </div>
     <p class="legend up"><span class="st use">In use</span> runs in real work today. <span class="st tpl">n8n template</span> built and tested on sample data, not yet run on live accounts.</p>
 
     <div class="lab-group">
         <h2 class="up">Running in real work</h2>
         <div class="lab-grid">
-        <article class="lab-card up" id="seller-updates" data-tags="hours">
-            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Losing hours to repeat work?</span></div>
-            <h3>Seller updates that write themselves</h3>
-            <p>Every seller gets a clear update on their listing, and nobody starts from a blank page.</p>
-            <ol><li>Pulls new showings, feedback, web traffic and texts from the last few days.</li><li>Claude drafts a short update in the agent's own voice.</li><li>A QA agent checks the numbers and privacy.</li><li>The draft lands in Gmail. The agent reads it and sends it.</li></ol>
-            <p class="result"><b>85</b>seller updates drafted for approval</p>
-            <p class="check"><b>Human check:</b> nothing is ever sent on its own.</p>
-            <div class="lc-tools"><span>Claude</span><span>Gmail</span><span>ShowingTime</span><span>Quo</span><span>MCP</span></div>
+        <article class="lab-card up" id="probate" data-tags="listings">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Need more listings?</span></div>
+            <h3>Probate lead finder</h3>
+            <p>Watches public probate filings and prepares outreach to the estate attorney.</p>
+            <ol><li>Checks new probate filings in the public court records.</li><li>Pulls the attorney on each new case.</li><li>Drafts a short, respectful note to that attorney.</li><li>The agent reviews each lead and each note, then sends it.</li></ol>
+            
+            <p class="check"><b>Human check:</b> a person reads every case first. Nothing is sent on its own.</p>
+            <div class="lc-tools"><span>Claude</span><span>Public records</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="#public-records">Get the n8n version</a></div>
+        </article>
+        <article class="lab-card up" id="reverse" data-tags="listings email">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Email campaigns that land?</span></div>
+            <h3>Reverse prospecting to buyer agents</h3>
+            <p>Finds the agents whose buyers are searching for a home like the listing, and emails them.</p>
+            <ol><li>Pulls the agents whose buyers match the listing from the MLS.</li><li>Builds a branded email for that listing.</li><li>Removes anyone who opted out.</li><li>Saves it as a draft. The agent approves it and it goes out.</li></ol>
+            <p class="result"><b>59</b>targeted blasts to matching agents</p>
+            <p class="check"><b>Human check:</b> every blast is approved first, and opt-outs are checked every time.</p>
+            <div class="lc-tools"><span>MLS</span><span>Claude</span><span>Gmail</span></div>
             <div class="lc-actions"><a class="pill-btn sm" href="work.html#back-office">See the results</a></div>
+        </article>
+        <article class="lab-card up" id="cma" data-tags="hours listings">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Pricing takes too long?</span></div>
+            <h3>CMA and pricing report builder</h3>
+            <p>Turns an MLS report into a branded market analysis and a client email.</p>
+            <ol><li>Reads the MLS comps for the home.</li><li>Checks the numbers and works out a pricing range.</li><li>Builds a branded PDF report.</li><li>Drafts the email to the client in the agent's voice.</li></ol>
+            <p class="result"><b>25</b>CMAs produced</p>
+            <p class="check"><b>Human check:</b> the agent sets the final price and approves the email.</p>
+            <div class="lc-tools"><span>MLS</span><span>Claude</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="#cma-template">Get the n8n version</a></div>
+        </article>
+        <article class="lab-card up" id="market-blast" data-tags="email">
+            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Email campaigns that land?</span></div>
+            <h3>Monthly market email blast</h3>
+            <p>One market update a month, in a buyer version and a seller version, sent to clean lists.</p>
+            <ol><li>Turns the monthly board stats into a branded 4 page PDF.</li><li>Writes a buyer version and a seller version.</li><li>Filters the Follow Up Boss contacts into clean lists.</li><li>Splits them into small batches of Gmail drafts, ready to send.</li></ol>
+            
+            <p class="check"><b>Human check:</b> the agent reads both versions before any batch goes out.</p>
+            <div class="lc-tools"><span>Claude</span><span>Follow Up Boss</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn sm" href="#market-template">Get the n8n version</a></div>
         </article>
         <article class="lab-card up" id="tc" data-tags="hours">
             <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Losing hours to repeat work?</span></div>
@@ -87,31 +118,51 @@
             <div class="lc-tools"><span>Apify</span><span>Higgsfield</span><span>ffmpeg</span><span>Claude</span></div>
             <div class="lc-actions"><a class="pill-btn sm" href="work.html#video">See the results</a><a class="pill-btn sm" href="#video-editor">Get the n8n version</a></div>
         </article>
-        <article class="lab-card up" id="connectors" data-tags="hours leads">
-            <div class="lc-top"><span class="st use">In use</span><span class="lc-for">Leads slipping through?</span></div>
-            <h3>CRM connectors for AI agents</h3>
-            <p>Custom Python connectors (MCP) that let AI agents read the CRM, the texts and the follow-up queue.</p>
-            <ol><li>Follow Up Boss for contacts, notes and tasks.</li><li>Quo for text messages.</li><li>HOME for the follow-up queue.</li><li>No more copying and pasting between tabs.</li></ol>
-            
-            <p class="check"><b>Human check:</b> agents can read and draft. A person approves what goes out.</p>
-            <div class="lc-tools"><span>Python</span><span>MCP</span><span>Follow Up Boss</span><span>Quo</span><span>HOME</span></div>
-            <div class="lc-actions"><a class="pill-btn sm" href="work.html#crm">See the results</a></div>
-        </article>
         </div>
     </div>
     <div class="lab-group">
         <h2 class="up">Free n8n templates</h2>
         <p class="mute up">Download the file, import it into n8n, connect your own accounts. Each file has setup notes inside.</p>
         <div class="lab-grid">
-        <article class="lab-card up" id="ai-tracker" data-tags="ai">
-            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Not showing up in AI search?</span></div>
-            <h3>AI visibility tracker</h3>
-            <p>Asks ChatGPT the questions your clients ask, every Monday, and tracks where your name shows up.</p>
-            <ol><li>Asks each question with web search turned on.</li><li>Plain code finds your spot in the answer: #1, #2 or not named.</li><li>Saves the result and the full answer to a Google Sheet.</li><li>Sends a Slack alert if you drop out of the top 2.</li></ol>
+        <article class="lab-card up" id="public-records" data-tags="listings">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Need more listings?</span></div>
+            <h3>Public records to prospect list</h3>
+            <p>Every morning: new probate filings in, a scored prospect list out, with a link to each public record.</p>
+            <ol><li>Pulls new probate filings and skips cases you already have.</li><li>Finds the property and scores each lead with plain rules.</li><li>Skip traces only the strong leads, and leaves out numbers on the Do Not Call list.</li><li>Drafts a short note to the attorney. A voice check makes sure it reads like a person.</li></ol>
             
-            <p class="check"><b>Human check:</b> AI answers change week to week, so a person reads the trend, not one answer.</p>
-            <div class="lc-tools"><span>n8n</span><span>ChatGPT</span><span>Google Sheets</span><span>Slack</span></div>
-            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/ai-visibility-tracker.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#ai-search">See the case study</a></div>
+            <p class="check"><b>Human check:</b> a person reviews every lead before any outreach.</p>
+            <div class="lc-tools"><span>n8n</span><span>Apify</span><span>Skip trace API</span><span>Claude</span><span>Google Sheets</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/public-records-to-prospect-list.json" download>Get the n8n file</a></div>
+        </article>
+        <article class="lab-card up" id="cma-template" data-tags="hours listings">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Pricing takes too long?</span></div>
+            <h3>CMA comps and price range</h3>
+            <p>Enter a home. Get comps from the MLS, a price range and a pricing note to review.</p>
+            <ol><li>Pulls closed sales from the MLS: same ZIP, last 6 months, similar size.</li><li>Picks the 6 closest comps by plain rules and adjusts for a pool.</li><li>Works out the range from the median price per square foot.</li><li>Claude writes the note. Code checks every number came from the data.</li></ol>
+            
+            <p class="check"><b>Human check:</b> the agent sets the final price.</p>
+            <div class="lc-tools"><span>n8n</span><span>MLS API</span><span>Claude</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/cma-comps-and-price-range.json" download>Get the n8n file</a></div>
+        </article>
+        <article class="lab-card up" id="market-template" data-tags="email">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Email campaigns that land?</span></div>
+            <h3>Market update email blast</h3>
+            <p>A monthly market email that reads like a person wrote it and stays out of spam.</p>
+            <ol><li>Code works out the month's changes from your stats sheet.</li><li>Claude writes a buyer version and a seller version.</li><li>A voice check removes AI phrases and made up numbers. Code adds the opt-out footer.</li><li>Clean lists from Follow Up Boss go out in batches of 40 Gmail drafts.</li></ol>
+            
+            <p class="check"><b>Human check:</b> the agent reads both versions and sends the batches.</p>
+            <div class="lc-tools"><span>n8n</span><span>Claude</span><span>Follow Up Boss</span><span>Google Sheets</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/market-update-email-blast.json" download>Get the n8n file</a></div>
+        </article>
+        <article class="lab-card up" id="video-editor" data-tags="video">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Videos not getting views?</span></div>
+            <h3>Automated walkthrough video editor</h3>
+            <p>Paste a listing link. Get a room by room walkthrough video and a caption draft back.</p>
+            <ol><li>Pulls the listing photos with Apify and keeps up to 8 rooms in order.</li><li>Turns each photo into a 5 second clip with an image to video API, like Higgsfield.</li><li>Waits until every clip is done, then ffmpeg stitches them in room order.</li><li>Claude drafts the caption. The video and caption go to Slack for review.</li></ol>
+            
+            <p class="check"><b>Human check:</b> a person watches the whole video before it posts.</p>
+            <div class="lc-tools"><span>n8n</span><span>Apify</span><span>Higgsfield</span><span>ffmpeg</span><span>Claude</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/listing-photos-to-walkthrough-video.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#video">See the case study</a></div>
         </article>
         <article class="lab-card up" id="youtube" data-tags="video">
             <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Videos not getting views?</span></div>
@@ -123,15 +174,25 @@
             <div class="lc-tools"><span>n8n</span><span>Claude</span><span>Google Sheets</span><span>Slack</span></div>
             <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/youtube-seo-for-listing-videos.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#video">See the case study</a></div>
         </article>
-        <article class="lab-card up" id="video-editor" data-tags="video hours">
-            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Videos not getting views?</span></div>
-            <h3>Automated walkthrough video editor</h3>
-            <p>Paste a listing link. Get a room by room walkthrough video and a caption draft back.</p>
-            <ol><li>Pulls the listing photos with Apify and keeps up to 8 rooms in order.</li><li>Turns each photo into a 5 second clip with an image to video API, like Higgsfield.</li><li>Waits until every clip is done, then ffmpeg stitches them in room order.</li><li>Claude drafts the caption. The video and caption go to Slack for review.</li></ol>
+        <article class="lab-card up" id="ai-tracker" data-tags="ai">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Not showing up in AI search?</span></div>
+            <h3>AI visibility tracker</h3>
+            <p>Asks ChatGPT the questions your clients ask, every Monday, and tracks where your name shows up.</p>
+            <ol><li>Asks each question with web search turned on.</li><li>Plain code finds your spot in the answer: #1, #2 or not named.</li><li>Saves the result and the full answer to a Google Sheet.</li><li>Sends a Slack alert if you drop out of the top 2.</li></ol>
             
-            <p class="check"><b>Human check:</b> a person watches the whole video before it posts.</p>
-            <div class="lc-tools"><span>n8n</span><span>Apify</span><span>Higgsfield</span><span>ffmpeg</span><span>Claude</span><span>Slack</span></div>
-            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/listing-photos-to-walkthrough-video.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#video">See the case study</a></div>
+            <p class="check"><b>Human check:</b> AI answers change week to week, so a person reads the trend, not one answer.</p>
+            <div class="lc-tools"><span>n8n</span><span>ChatGPT</span><span>Google Sheets</span><span>Slack</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/ai-visibility-tracker.json" download>Get the n8n file</a><a class="pill-btn sm" href="work.html#ai-search">See the case study</a></div>
+        </article>
+        <article class="lab-card up" id="search-report" data-tags="ai">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Not showing up in AI search?</span></div>
+            <h3>Weekly Search Console report</h3>
+            <p>Every Monday: this week against last week on Google, in 3 plain lines and a table.</p>
+            <ol><li>Pulls clicks, impressions, click rate and position for both weeks.</li><li>Plain code does all the math and finds the queries that moved most.</li><li>Claude writes 3 plain lines about what changed.</li><li>Code checks every number in them came from the data, or leaves them out.</li></ol>
+            
+            <p class="check"><b>Human check:</b> the table is always sent, so a person can check the summary.</p>
+            <div class="lc-tools"><span>n8n</span><span>Search Console</span><span>Claude</span><span>Gmail</span></div>
+            <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/weekly-search-console-report.json" download>Get the n8n file</a></div>
         </article>
         <article class="lab-card up" id="leads" data-tags="leads">
             <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Leads slipping through?</span></div>
@@ -143,8 +204,8 @@
             <div class="lc-tools"><span>n8n</span><span>Follow Up Boss</span><span>Claude</span><span>Google Sheets</span><span>Slack</span></div>
             <div class="lc-actions"><a class="pill-btn solid sm" href="n8n/new-web-lead-to-follow-up-boss.json" download>Get the n8n file</a></div>
         </article>
-        <article class="lab-card up" id="reviews" data-tags="reviews">
-            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Need more reviews?</span></div>
+        <article class="lab-card up" id="reviews" data-tags="leads">
+            <div class="lc-top"><span class="st tpl">n8n template</span><span class="lc-for">Leads slipping through?</span></div>
             <h3>Review requests after closing</h3>
             <p>Built on the personal asks that took my client from 9 to 45 Google reviews.</p>
             <ol><li>Every morning, finds clients who closed a week ago.</li><li>Skips anyone already asked or marked do not ask.</li><li>Writes a Gmail draft with your review link.</li><li>A person adds one personal line and sends it.</li></ol>
