@@ -284,6 +284,7 @@ a.cred:hover { border-color: var(--blue); }
   .peek { display: none; }
   .timeline li { grid-template-columns: 1fr; gap: 8px; }
   .contact-list li { grid-template-columns: 1fr; gap: 4px; }
+  .fline { margin-bottom: 92px; }
   .fline .round { width: 130px; height: 130px; top: -65px; right: 0; }
   .footer h2 { flex-direction: column; align-items: flex-start; }
   .drawer li a { font-size: 40px; }
