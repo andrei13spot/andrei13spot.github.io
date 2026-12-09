@@ -1,0 +1,225 @@
+{
+  "name": "Weekly Search Console report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "0eef56c9-43b4-51e0-b6a7-5ad11c5cd967",
+      "name": "Every Monday at 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Search Console data runs about 3 days behind, so the week ends 3 days ago.\nconst SITE = 'sc-domain:yourwebsite.com';\nconst day = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);\nconst weeks = [\n  { week: 'this', startDate: day(9), endDate: day(3) },\n  { week: 'last', startDate: day(16), endDate: day(10) },\n];\nconst out = [];\nfor (const w of weeks) {\n  out.push({ json: { ...w, site: SITE, kind: 'totals', body: { startDate: w.startDate, endDate: w.endDate, dimensions: ['date'] } } });\n  out.push({ json: { ...w, site: SITE, kind: 'queries', body: { startDate: w.startDate, endDate: w.endDate, dimensions: ['query'], rowLimit: 500 } } });\n}\nreturn out;"
+      },
+      "id": "ded7dc3a-5e3f-5d9c-9780-87854fd59205",
+      "name": "Pick the two weeks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/webmasters/v3/sites/{{ encodeURIComponent($json.site) }}/searchAnalytics/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "a334dd9b-c0c1-52ac-b93e-470dc6f2477a",
+      "name": "Ask Search Console",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Every number in the report is worked out here, in plain code.\nconst asked = $('Pick the two weeks').all().map(i => i.json);\nconst got = $input.all().map(i => i.json.rows || []);\nconst pick = (week, kind) => got[asked.findIndex(a => a.week === week && a.kind === kind)] || [];\nconst sum = rows => {\n  const clicks = rows.reduce((s, r) => s + r.clicks, 0);\n  const impressions = rows.reduce((s, r) => s + r.impressions, 0);\n  const pos = impressions ? rows.reduce((s, r) => s + r.position * r.impressions, 0) / impressions : 0;\n  return { clicks, impressions, ctr: impressions ? clicks / impressions * 100 : 0, position: pos };\n};\nconst a = sum(pick('this', 'totals')), b = sum(pick('last', 'totals'));\nconst pct = (x, y) => y ? Math.round((x - y) / y * 100) : 0;\nconst r1 = n => Math.round(n * 10) / 10;\nconst lastQ = Object.fromEntries(pick('last', 'queries').map(r => [r.keys[0], r]));\nconst moves = pick('this', 'queries').map(r => ({ q: r.keys[0], now: r.clicks, before: (lastQ[r.keys[0]] || { clicks: 0 }).clicks }))\n  .map(m => ({ ...m, diff: m.now - m.before }));\nconst up = moves.filter(m => m.diff > 0).sort((x, y) => y.diff - x.diff).slice(0, 5);\nconst down = moves.filter(m => m.diff < 0).sort((x, y) => x.diff - y.diff).slice(0, 5);\nconst line = m => `${m.q}: ${m.before} to ${m.now} clicks`;\nconst table = [\n  `Clicks: ${b.clicks} to ${a.clicks} (${pct(a.clicks, b.clicks)}%)`,\n  `Impressions: ${b.impressions} to ${a.impressions} (${pct(a.impressions, b.impressions)}%)`,\n  `Click rate: ${r1(b.ctr)}% to ${r1(a.ctr)}%`,\n  `Average position: ${r1(b.position)} to ${r1(a.position)} (lower is better)`,\n  '', 'Biggest gains:', ...(up.length ? up.map(line) : ['None']),\n  '', 'Biggest drops:', ...(down.length ? down.map(line) : ['None']),\n].join('\\n');\nreturn [{ json: { week: asked[0].startDate + ' to ' + asked[0].endDate, table } }];"
+      },
+      "id": "672cb3c6-73fb-5826-afee-6ab8e091a929",
+      "name": "Compare the weeks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: 'Write 3 short plain lines that explain this week of Google Search results to a busy business owner. Use only the numbers below, exactly as written. Do not work out any new numbers. No em dashes.\\n\\n' + $json.table }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "964eb9b5-b98f-5c8e-bc96-ba1398f0f910",
+      "name": "Write 3 plain lines",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code checks the AI: every number it wrote must come from the table.\nconst { table, week } = $('Compare the weeks').first().json;\nconst text = ($json.content && $json.content[0] && $json.content[0].text) || '';\nconst nums = s => (s.match(/\\d+(?:\\.\\d+)?/g) || []).map(Number);\nconst allowed = new Set(nums(table + ' ' + week));\nconst madeUp = nums(text).filter(n => !allowed.has(n) && ![1, 2, 3].includes(n));\nconst ok = text.length > 0 && madeUp.length === 0;\nreturn [{ json: { week, table, ok, summary: ok ? text : 'The AI summary used numbers that are not in the data, so it was left out. The table below is correct.' } }];"
+      },
+      "id": "e7421387-15ae-5384-b18a-690feaa44bbe",
+      "name": "Check the numbers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "=Google search this week: {{ $json.week }}",
+        "emailType": "text",
+        "message": "={{ $json.summary }}\n\n{{ $json.table }}",
+        "options": {}
+      },
+      "id": "ad697546-e9cf-5bd5-9a83-d61e5b8749a3",
+      "name": "Email the report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly Search Console report\nEvery Monday it pulls clicks, impressions, click rate and position for this week and last week, plus the queries that moved most. Plain code does all the math. Claude writes 3 plain lines, and code checks that every number in them came from the data. If not, the AI lines are dropped and only the table is sent.\n\n**Setup**\n1. Edit **Pick the two weeks**: your Search Console property, like `sc-domain:yourwebsite.com`.\n2. **Ask Search Console**: Google OAuth2 credential with the scope `https://www.googleapis.com/auth/webmasters.readonly`.\n3. **Write 3 plain lines**: Header Auth, name `x-api-key`, your Anthropic key.\n4. **Email the report**: Gmail credential and your address.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 420,
+        "width": 520
+      },
+      "id": "298b65d1-ab05-582a-9913-d03f396bd89a",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -210
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 8am": {
+      "main": [
+        [
+          {
+            "node": "Pick the two weeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick the two weeks": {
+      "main": [
+        [
+          {
+            "node": "Ask Search Console",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Search Console": {
+      "main": [
+        [
+          {
+            "node": "Compare the weeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare the weeks": {
+      "main": [
+        [
+          {
+            "node": "Write 3 plain lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write 3 plain lines": {
+      "main": [
+        [
+          {
+            "node": "Check the numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the numbers": {
+      "main": [
+        [
+          {
+            "node": "Email the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

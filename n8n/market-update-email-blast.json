@@ -1,0 +1,350 @@
+{
+  "name": "Market update email blast",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Monthly market update",
+        "formDescription": "Pick the month. It reads your market stats sheet, writes a buyer and a seller version, checks them, builds clean lists from Follow Up Boss and makes Gmail drafts in small batches.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Month",
+              "placeholder": "2026-11",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "04c90604-b1bb-5f39-b752-11ccc3a75e8b",
+      "name": "Run this month's update",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "6fedc522-b4ef-5db5-ac3c-b5839e18c25b"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Market stats",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "01120c3a-0182-53f2-acfa-ebe64e6c1387",
+      "name": "Market stats sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Columns: Month (YYYY-MM), Median sale price, Closed sales, Days on market, Active listings\nconst month = $('Run this month\\'s update').first().json['Month'];\nconst rows = $input.all().map(r => r.json);\nconst find = m => rows.find(r => String(r['Month']) === m);\nconst shift = (m, n) => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };\nconst now = find(month), prev = find(shift(month, -1)), lastYear = find(shift(month, -12));\nif (!now) throw new Error('No row for ' + month + ' in the Market stats sheet.');\nconst num = v => Number(String(v).replace(/[^0-9.]/g, ''));\nconst pct = (a, b) => b ? Math.round((num(a) - num(b)) / num(b) * 100) : null;\nconst money = n => '$' + Math.round(num(n)).toLocaleString('en-US');\nconst lines = [\n  `Median sale price: ${money(now['Median sale price'])}` + (lastYear ? ` (${pct(now['Median sale price'], lastYear['Median sale price'])}% vs a year ago)` : ''),\n  `Closed sales: ${num(now['Closed sales'])}` + (prev ? ` (${pct(now['Closed sales'], prev['Closed sales'])}% vs last month)` : ''),\n  `Days on market: ${num(now['Days on market'])}` + (prev ? ` (was ${num(prev['Days on market'])} last month)` : ''),\n  `Active listings: ${num(now['Active listings'])}` + (lastYear ? ` (${pct(now['Active listings'], lastYear['Active listings'])}% vs a year ago)` : ''),\n];\nreturn [{ json: { month, facts: lines.join('\\n') } }];"
+      },
+      "id": "e5a64022-adc8-5f77-a49b-cd0e6e968e2c",
+      "name": "Work out the changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1200, messages: [{ role: 'user', content: 'Write two short monthly market update emails from a local real estate agent, one for buyers and one for sellers. Use only these numbers, exactly as written:\\n' + $json.facts + '\\n\\nRules: under 120 words each, plain and friendly, short sentences, one clear point for that reader, one soft question at the end. No em dashes, no hype words. Return only JSON: {\"buyers\": {\"subject\": \"...\", \"body\": \"...\"}, \"sellers\": {\"subject\": \"...\", \"body\": \"...\"}}' }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "7a86f694-9d57-5092-8625-69e223bc1ec7",
+      "name": "Write buyer and seller versions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const AI_TELLS = ['hope this email finds you', 'hope you are doing well', 'delve', \"in today's\", 'fast-paced', 'navigate the',\n  'rest assured', 'game-changer', 'game changer', 'unlock', 'elevate', 'seamless', 'reach out to you', \"don't hesitate\",\n  'landscape', 'tapestry', 'furthermore', 'moreover', 'look no further', 'dream home awaits', 'nestled'];\nfunction voiceProblems(text) {\n  const p = [];\n  const low = text.toLowerCase();\n  if (/[\\u2013\\u2014]/.test(text)) p.push('Has an em dash');\n  for (const t of AI_TELLS) { if (low.includes(t)) p.push('Sounds like AI: \"' + t + '\"'); }\n  const sentences = text.split(/[.!?]+\\s/).filter(s => s.trim().length);\n  const words = text.split(/\\s+/).filter(Boolean).length;\n  if (sentences.length && words / sentences.length > 22) p.push('Sentences are too long');\n  if ((text.match(/!/g) || []).length > 1) p.push('Too many exclamation marks');\n  return p;\n}\n\n// Code adds the CAN-SPAM footer itself, so it is never missing.\nconst FOOTER = '\\n\\nYOUR NAME | YOUR BROKERAGE | YOUR OFFICE ADDRESS\\nDon\\'t want these? Reply STOP and I\\'ll take you off the list.';\nconst { facts, month } = $('Work out the changes').first().json;\nconst raw = ($json.content && $json.content[0] && $json.content[0].text) || '';\nlet v = null;\ntry { v = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) { v = null; }\nconst nums = s => (s.replace(/,/g, '').match(/\\d+(?:\\.\\d+)?/g) || []).map(Number);\nconst allowed = new Set(nums(facts + ' ' + month));\nconst problems = [];\nif (!v || !v.buyers || !v.sellers) problems.push('The AI did not return both versions');\nelse for (const k of ['buyers', 'sellers']) {\n  const text = v[k].subject + ' ' + v[k].body;\n  voiceProblems(text).forEach(p => problems.push(k + ': ' + p));\n  const madeUp = nums(text).filter(n => !allowed.has(n));\n  if (madeUp.length) problems.push(k + ': numbers not in the data: ' + madeUp.join(', '));\n  if (v[k].body.split(/\\s+/).length > 140) problems.push(k + ': too long');\n  v[k].body += FOOTER;\n}\nreturn [{ json: { month, versions: v, ok: problems.length === 0, problems: problems.join('; ') } }];"
+      },
+      "id": "51a8ec68-5014-501d-83da-92352ae1c47c",
+      "name": "Voice and number check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "73cce64a-0df1-5e34-8296-db37bd4e6686",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ead1a176-b383-54ec-84f3-c2964cafde8f",
+      "name": "Passed the checks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.followupboss.com/v1/people",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "fields",
+              "value": "allFields"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79271a95-decc-519a-a247-87e91adc4b3c",
+      "name": "Contacts from Follow Up Boss",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        200
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Small batches from your own inbox, plain text, opt-outs removed. That is what keeps it out of spam.\nconst BATCH = 40;\nconst { versions } = $('Voice and number check').first().json;\nconst SKIP = /unsubscribed|do not email|do not contact|dnc|bounced/i;\nconst lists = { buyers: new Set(), sellers: new Set() };\nfor (const p of ($input.first().json.people || [])) {\n  const tags = (p.tags || []).join(' ');\n  if (SKIP.test(tags)) continue;\n  const email = ((p.emails || []).find(e => e.status !== 'Bad') || {}).value;\n  if (!email) continue;\n  if (/buyer/i.test(tags)) lists.buyers.add(email.toLowerCase());\n  if (/seller|past client/i.test(tags)) lists.sellers.add(email.toLowerCase());\n}\nfor (const e of lists.sellers) lists.buyers.delete(e);\nconst out = [];\nfor (const k of ['buyers', 'sellers']) {\n  const all = [...lists[k]];\n  for (let i = 0; i < all.length; i += BATCH) {\n    out.push({ json: { audience: k, batch: i / BATCH + 1, count: all.slice(i, i + BATCH).length, bcc: all.slice(i, i + BATCH).join(','), subject: versions[k].subject, body: versions[k].body } });\n  }\n}\nreturn out;"
+      },
+      "id": "c176fc14-d33d-5b8e-84d4-9df25882348e",
+      "name": "Clean lists in small batches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "YOUR_EMAIL",
+          "bccList": "={{ $json.bcc }}"
+        }
+      },
+      "id": "cc6de4fd-bad5-5b26-93de-f73644b73dab",
+      "name": "One Gmail draft per batch",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#marketing",
+          "mode": "name"
+        },
+        "text": "=The {{ $json.month }} market update failed its checks: {{ $json.problems }}",
+        "otherOptions": {}
+      },
+      "id": "4e74bd00-86b6-5ac4-a0fd-1ee33b35ae3e",
+      "name": "Ask a person to fix it",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Market update email blast\nThe n8n version of the monthly blast I run. Code works out the market changes from your stats sheet. Claude writes a buyer and a seller version. Code checks every number came from the data and that it reads like a person, then adds the opt-out footer itself. Lists come from Follow Up Boss tags with opt-outs and bad emails removed, split into batches of 40 as Gmail drafts. You send them through the day from your own inbox.\n\n**Setup**\n1. Sheets tab `Market stats`: Month (YYYY-MM), Median sale price, Closed sales, Days on market, Active listings. Fill it from your MLS or board report.\n2. Tag contacts in Follow Up Boss: Buyer, Seller or Past Client. Tag opt-outs `Unsubscribed`.\n3. Follow Up Boss: Basic Auth with your API key. Anthropic: Header Auth `x-api-key`. Gmail and Slack.\n4. Put your name, brokerage and office address in the footer in **Voice and number check**.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 480,
+        "width": 580
+      },
+      "id": "06e01458-b537-5829-80d9-05d812cf25f9",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Run this month's update": {
+      "main": [
+        [
+          {
+            "node": "Market stats sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market stats sheet": {
+      "main": [
+        [
+          {
+            "node": "Work out the changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out the changes": {
+      "main": [
+        [
+          {
+            "node": "Write buyer and seller versions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write buyer and seller versions": {
+      "main": [
+        [
+          {
+            "node": "Voice and number check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice and number check": {
+      "main": [
+        [
+          {
+            "node": "Passed the checks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed the checks?": {
+      "main": [
+        [
+          {
+            "node": "Contacts from Follow Up Boss",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a person to fix it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts from Follow Up Boss": {
+      "main": [
+        [
+          {
+            "node": "Clean lists in small batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean lists in small batches": {
+      "main": [
+        [
+          {
+            "node": "One Gmail draft per batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,334 @@
+{
+  "name": "CMA comps and price range",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New CMA",
+        "formDescription": "Enter the home. The workflow pulls closed sales from the MLS, picks comps by plain rules, works out a price range and drafts the pricing note for you to review.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Address",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ZIP code",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Subdivision"
+            },
+            {
+              "fieldLabel": "Beds",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Baths",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Living area (sq ft)",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Pool",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ad258fa7-540b-572c-81bd-497d207cfc69",
+      "name": "Subject property form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "7134ec2b-dd23-5bea-b660-f469e9f1a4d3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Closed sales in the same ZIP, last 6 months, similar size. RESO Web API format.\nconst MLS_API = 'https://YOUR_MLS_RESO_API/Property';\nconst f = $json;\nconst sqft = Number(f['Living area (sq ft)']);\nconst since = new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10);\nconst filter = [\n  \"StandardStatus eq 'Closed'\",\n  `CloseDate ge ${since}`,\n  `PostalCode eq '${String(f['ZIP code']).replace(/[^0-9]/g, '')}'`,\n  `LivingArea ge ${Math.round(sqft * 0.75)}`,\n  `LivingArea le ${Math.round(sqft * 1.25)}`,\n].join(' and ');\nconst select = 'ListingId,UnparsedAddress,SubdivisionName,BedroomsTotal,BathroomsTotalInteger,LivingArea,PoolPrivateYN,ClosePrice,CloseDate,DaysOnMarket';\nreturn { json: { ...f, url: `${MLS_API}?$filter=${encodeURIComponent(filter)}&$select=${select}&$top=100` } };"
+      },
+      "id": "e79c9f6f-93ec-553a-baf1-c19897359a04",
+      "name": "Build the MLS search",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "88287c7a-30e7-5e33-80fb-99b4a4839d82",
+      "name": "Pull closed sales from the MLS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// All the math is plain code, so the agent can check every number.\nconst POOL_VALUE = 25000;\nconst s = $('Build the MLS search').first().json;\nconst subj = { beds: Number(s['Beds']), baths: Number(s['Baths']), sqft: Number(s['Living area (sq ft)']), pool: s['Pool'] === 'Yes', sub: String(s['Subdivision'] || '').toLowerCase() };\nconst sales = ($input.first().json.value || []).filter(r => r.ClosePrice > 0 && r.LivingArea > 0);\nif (sales.length < 3) throw new Error('Fewer than 3 closed sales found. Widen the search.');\nconst scored = sales.map(r => {\n  let d = Math.abs(r.LivingArea - subj.sqft) / subj.sqft * 10 + Math.abs((r.BedroomsTotal || 0) - subj.beds) * 2 + Math.abs((r.BathroomsTotalInteger || 0) - subj.baths);\n  if (subj.sub && String(r.SubdivisionName || '').toLowerCase() === subj.sub) d -= 3;\n  const adj = (subj.pool && !r.PoolPrivateYN) ? POOL_VALUE : (!subj.pool && r.PoolPrivateYN) ? -POOL_VALUE : 0;\n  return { ...r, d, adjusted: r.ClosePrice + adj, ppsf: (r.ClosePrice + adj) / r.LivingArea };\n}).sort((a, b) => a.d - b.d).slice(0, 6);\nconst sorted = scored.map(c => c.ppsf).sort((a, b) => a - b);\nconst mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;\nconst r1k = n => Math.round(n / 1000) * 1000;\nconst low = r1k(mid * subj.sqft * 0.97), high = r1k(mid * subj.sqft * 1.03);\nconst money = n => '$' + Math.round(n).toLocaleString('en-US');\nconst table = scored.map(c => `${c.UnparsedAddress}: sold ${money(c.ClosePrice)} on ${String(c.CloseDate).slice(0, 10)}, ${c.BedroomsTotal} bd, ${c.BathroomsTotalInteger} ba, ${c.LivingArea} sq ft, ${money(c.ppsf)} per sq ft`).join('\\n');\nconst summary = `Subject: ${s['Address']}, ${subj.sqft} sq ft\\nComps used: ${scored.length}\\nMedian adjusted price per sq ft: ${money(mid)}\\nSuggested range: ${money(low)} to ${money(high)}`;\nreturn [{ json: { address: s['Address'], low, high, summary, table } }];"
+      },
+      "id": "5981290d-acc3-547f-becd-143f6eaa4f71",
+      "name": "Pick comps and price it",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 500, messages: [{ role: 'user', content: 'Write a short pricing note a real estate agent can send to a seller. Explain the suggested range in plain words using only these numbers, exactly as written. 5 sentences at most. No em dashes. Do not add any new numbers.\\n\\n' + $json.summary + '\\n\\nComps:\\n' + $json.table }] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      },
+      "id": "6de86d11-e71e-5b0f-bde7-37676deabde5",
+      "name": "Write the pricing note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const AI_TELLS = ['hope this email finds you', 'hope you are doing well', 'delve', \"in today's\", 'fast-paced', 'navigate the',\n  'rest assured', 'game-changer', 'game changer', 'unlock', 'elevate', 'seamless', 'reach out to you', \"don't hesitate\",\n  'landscape', 'tapestry', 'furthermore', 'moreover', 'look no further', 'dream home awaits', 'nestled'];\nfunction voiceProblems(text) {\n  const p = [];\n  const low = text.toLowerCase();\n  if (/[\\u2013\\u2014]/.test(text)) p.push('Has an em dash');\n  for (const t of AI_TELLS) { if (low.includes(t)) p.push('Sounds like AI: \"' + t + '\"'); }\n  const sentences = text.split(/[.!?]+\\s/).filter(s => s.trim().length);\n  const words = text.split(/\\s+/).filter(Boolean).length;\n  if (sentences.length && words / sentences.length > 22) p.push('Sentences are too long');\n  if ((text.match(/!/g) || []).length > 1) p.push('Too many exclamation marks');\n  return p;\n}\n\nconst { summary, table, address } = $('Pick comps and price it').first().json;\nconst text = ($json.content && $json.content[0] && $json.content[0].text) || '';\nconst nums = s => (s.replace(/,/g, '').match(/\\d+(?:\\.\\d+)?/g) || []).map(Number);\nconst allowed = new Set(nums(summary + ' ' + table + ' ' + address));\nconst madeUp = nums(text).filter(n => !allowed.has(n));\nconst problems = voiceProblems(text);\nif (madeUp.length) problems.push('Numbers not in the data: ' + madeUp.join(', '));\nreturn [{ json: { address, summary, table, note: text, ok: text.length > 0 && problems.length === 0, problems: problems.join('; ') } }];"
+      },
+      "id": "e4246d06-d0e2-5d86-b568-a57591da42b2",
+      "name": "Check numbers and voice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "73cce64a-0df1-5e34-8296-db37bd4e6686",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "440ac188-baa5-59e9-8867-472ab98b865b",
+      "name": "Passed the checks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Pricing for {{ $json.address }}",
+        "emailType": "text",
+        "message": "={{ $json.note }}\n\n{{ $json.summary }}\n\nThe sales we compared:\n{{ $json.table }}",
+        "options": {
+          "sendTo": "YOUR_EMAIL"
+        }
+      },
+      "id": "3286aed0-4a7c-5353-b672-5516bacb2c36",
+      "name": "Draft the CMA email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cma",
+          "mode": "name"
+        },
+        "text": "=The CMA note for {{ $json.address }} needs a fix: {{ $json.problems }}",
+        "otherOptions": {}
+      },
+      "id": "d0cfc487-4b9f-5550-a5d7-275c8eeb69f0",
+      "name": "Ask a person to fix it",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## CMA comps and price range\nEnter the home. It pulls closed sales from your MLS, picks the 6 closest comps by plain rules (size, beds, baths, same subdivision), adjusts for a pool and works out a price range from the median price per sq ft. Claude writes a short pricing note. Code checks that every number came from the data and that it reads like a person. The draft waits in Gmail.\n\n**Setup**\n1. **Build the MLS search**: your MLS RESO Web API address. Most MLSs give agents API access through a vendor like Bridge or Trestle.\n2. **Pull closed sales**: Header Auth `Authorization: Bearer YOUR_MLS_TOKEN`.\n3. Edit POOL_VALUE in **Pick comps and price it** for your market.\n4. Anthropic key (Header Auth `x-api-key`), Gmail and Slack.\n\nThis is a starting point. The agent sets the final price.\n\nTemplate by Andrei Nanola, andrei13spot.github.io",
+        "height": 460,
+        "width": 560
+      },
+      "id": "4a9fc394-b4f0-5d99-9c79-bf4503e32f80",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -230
+      ]
+    }
+  ],
+  "connections": {
+    "Subject property form": {
+      "main": [
+        [
+          {
+            "node": "Build the MLS search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the MLS search": {
+      "main": [
+        [
+          {
+            "node": "Pull closed sales from the MLS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull closed sales from the MLS": {
+      "main": [
+        [
+          {
+            "node": "Pick comps and price it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick comps and price it": {
+      "main": [
+        [
+          {
+            "node": "Write the pricing note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the pricing note": {
+      "main": [
+        [
+          {
+            "node": "Check numbers and voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check numbers and voice": {
+      "main": [
+        [
+          {
+            "node": "Passed the checks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed the checks?": {
+      "main": [
+        [
+          {
+            "node": "Draft the CMA email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a person to fix it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
