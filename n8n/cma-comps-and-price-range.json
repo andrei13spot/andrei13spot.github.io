@@ -9,14 +9,17 @@
           "values": [
             {
               "fieldLabel": "Address",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "ZIP code",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
-              "fieldLabel": "Subdivision"
+              "fieldLabel": "Subdivision",
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Beds",

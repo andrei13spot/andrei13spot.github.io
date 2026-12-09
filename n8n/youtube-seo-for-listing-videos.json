@@ -9,26 +9,32 @@
           "values": [
             {
               "fieldLabel": "Address",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Neighborhood",
               "placeholder": "Golden Gate Estates",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Price",
               "placeholder": "$650,000",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
-              "fieldLabel": "Beds"
+              "fieldLabel": "Beds",
+              "fieldType": "text"
             },
             {
-              "fieldLabel": "Baths"
+              "fieldLabel": "Baths",
+              "fieldType": "text"
             },
             {
-              "fieldLabel": "Living area (sq ft)"
+              "fieldLabel": "Living area (sq ft)",
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Best features",
@@ -37,7 +43,8 @@
             },
             {
               "fieldLabel": "Video file link",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             }
           ]
         },

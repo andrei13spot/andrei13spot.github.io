@@ -10,20 +10,24 @@
             {
               "fieldLabel": "Listing link",
               "placeholder": "https://www.zillow.com/homedetails/...",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Address",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Neighborhood",
               "placeholder": "Golden Gate Estates",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             },
             {
               "fieldLabel": "Price",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             }
           ]
         },

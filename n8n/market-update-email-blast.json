@@ -10,7 +10,8 @@
             {
               "fieldLabel": "Month",
               "placeholder": "2026-11",
-              "requiredField": true
+              "requiredField": true,
+              "fieldType": "text"
             }
           ]
         },
@@ -73,7 +74,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1200, messages: [{ role: 'user', content: 'Write two short monthly market update emails from a local real estate agent, one for buyers and one for sellers. Use only these numbers, exactly as written:\\n' + $json.facts + '\\n\\nRules: under 120 words each, plain and friendly, short sentences, one clear point for that reader, one soft question at the end. No em dashes, no hype words. Return only JSON: {\"buyers\": {\"subject\": \"...\", \"body\": \"...\"}, \"sellers\": {\"subject\": \"...\", \"body\": \"...\"}}' }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1200, messages: [{ role: 'user', content: 'Write two short monthly market update emails from a local real estate agent, one for buyers and one for sellers. Use only these numbers, exactly as written:\\n' + $json.facts + '\\n\\nRules: under 120 words each, plain and friendly, short sentences, one clear point for that reader, one soft question at the end. No em dashes, no hype words. Return only JSON: {\"buyers\": {\"subject\": \"...\", \"body\": \"...\"}, \"sellers\": {\"subject\": \"...\", \"body\": \"...\"} }' }] }) }}",
         "options": {},
         "sendHeaders": true,
         "headerParameters": {
