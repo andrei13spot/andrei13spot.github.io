@@ -3,743 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>John Andrei Nañola - Virtual Assistant Portfolio</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>John Andrei Nañola | Executive Assistant, SEO and AI Automation</title>
+    <meta name="description" content="I help businesses get found on Google and ChatGPT, and I build the AI systems that handle the busy work.">
+    <meta property="og:title" content="John Andrei Nañola | Executive Assistant, SEO and AI Automation">
+    <meta property="og:description" content="I help businesses get found on Google and ChatGPT, and I build the AI systems that handle the busy work.">
+    <meta property="og:image" content="https://andrei13spot.github.io/headshot.jpg">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;450;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <meta property="og:title" content="Virtual Assistant Portfolio - John Andrei Nañola" />
-    <meta property="og:description" content="Versatile Virtual Assistant | Web Development | Social Media | Graphic Design | Business Support" />
-    <meta property="og:url" content="https://andrei13spot.github.io/" />
-    <meta property="og:image" content="https://andrei13spot.github.io/aboutmepic.jpg" />
 </head>
-<body class="dark">
-    <!-- Loading Screen -->
-    <div class="loading" id="loading">
-        <div class="spinner"></div>
-        </div>
-    
-    <!-- Progress Bar -->
-    <div class="progress-bar" id="progressBar"></div>
-    
-    <!-- Dark Mode Toggle -->
-    <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
-        <i class="fas fa-sun" id="themeIcon"></i>
-    </button>
-
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="#top" class="nav-logo" onclick="scrollToTop(); return false;">
-                <i class="fas fa-laptop-house"></i> VA Andrei
-            </a>
-            <ul class="nav-menu">
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li class="nav-dropdown">
-                    <a href="#" class="dropdown-toggle">Portfolio <i class="fas fa-caret-down"></i></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#certificates">Certificates</a></li>
-                        <li><a href="#achievements">Achievements</a></li>
-                        <li><a href="#graphic-design">Graphic Design</a></li>
-                        <li><a href="#social-media">Social Media</a></li>
-                        <li><a href="#development">Development</a></li>
-                    </ul>
-                </li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#about">About</a></li>
-            </ul>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="floating-element large"></div>
-        <div class="floating-element medium"></div>
-        <div class="floating-element small"></div>
-        <div class="hero-content fade-in">
-            <h1>Virtual Assistant Portfolio</h1>
-            <h2 class="hero-subtitle">John Andrei Nañola</h2>
-            <p class="subtitle">Building meaningful relationships and driving business growth through exceptional client support and technical expertise</p>
-            <div class="hero-buttons">
-                <a href="#contact" class="btn-primary">
-                    <i class="fas fa-envelope"></i>
-                    Get In Touch
-                </a>
-                <a href="https://drive.google.com/file/d/16BgaP5PF1UIUzOQUYJVzvM1AYMAgg6HL/view?usp=sharing" target="_blank" class="btn-secondary">
-                    <i class="fas fa-download"></i>
-                    Download Resume
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Main Content -->
-    <div class="main-content">
-        <!-- Skills Section -->
-        <section id="skills" class="section">
-            <div class="floating-element large"></div>
-            <div class="floating-element medium"></div>
-            <div class="floating-element small"></div>
-            <h2 class="section-title fade-in">Skills & Expertise</h2>
-            <p class="section-subtitle fade-in">Comprehensive skill set covering relationship management, technical support, business operations, and other skills</p>
-            
-            <div class="skills-grid">
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-users"></i> Relationship Management</h4>
-                    <ul class="skill-list">
-                        <li>Client Relationship Management</li>
-                        <li>Customer Service & Escalation</li>
-                        <li>Client Communication (Calls, Emails, SMS)</li>
-                        <li>Client Onboarding & Training</li>
-                        <li>Proactive Problem-Solving</li>
-                        <li>Executive & Personal Assistance</li>
-                        <li>Confidential Task Handling</li>
-                        <li>Travel & Calendar Management</li>
-                        <li>Professional Communication</li>
-                    </ul>
-                </div>
-                
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-cogs"></i> Technical Skills</h4>
-                    <ul class="skill-list">
-                        <li>Zoho CRM Management & Administration</li>
-                        <li>HubSpot CRM Experience</li>
-                        <li>Web Development (HTML, CSS, JavaScript)</li>
-                        <li>Basic MySQL Database Management</li>
-                        <li>MS Office Suite Proficient</li>
-                        <li>Order Tracking & Quote Invoicing (DecoNetwork)</li>
-                        <li>SEO-related Admin Tasks</li>
-                    </ul>
-                </div>
-                
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-tasks"></i> Business Operations</h4>
-                    <ul class="skill-list">
-                        <li>Calendar & Schedule Management</li>
-                        <li>Email Handling & Inbox Organization (Google Workspace)</li>
-                        <li>Document Formatting & Data Entry</li>
-                        <li>Social Media Scheduling</li>
-                        <li>File Organization (Google Drive, Dropbox)</li>
-                        <li>Travel Arrangements & Itinerary Planning</li>
-                        <li>Meeting Coordination & Minute Taking</li>
-                        <li>Office Management & Administrative Support</li>
-                        <li>Document Management & Filing Systems</li>
-                        <li>Process Optimization & Workflow Management</li>
-                    </ul>
-                </div>
-                
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-chart-line"></i> Specialized Skills</h4>
-                    <ul class="skill-list">
-                        <li>Legal/Regulatory Compliance Support</li>
-                        <li>Report Generation & Analysis</li>
-                        <li>Multi-tasking & Priority Management</li>
-                        <li>Basic Graphic Design (Canva)</li>
-                        <li>Typing Speed: 60-70 WPM (98-100% accuracy)</li>
-                        <li>Content Creation for Social Media</li>
-                    </ul>
-                </div>
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-share-alt"></i> Social Media Management</h4>
-                    <ul class="skill-list">
-                        <li>Page & Community Management</li>
-                        <li>Content Creation & Scheduling</li>
-                        <li>Branding & Campaigns</li>
-                        <li>Engagement & Analytics</li>
-                    </ul>
-                </div>
-                <div class="skill-category scale-in">
-                    <h4><i class="fas fa-paint-brush"></i> Web & Graphic Designing</h4>
-                    <ul class="skill-list">
-                        <li>Branding & Logo Design</li>
-                        <li>Brochure & Social Media Graphics</li>
-                        <li>Web Design (Wix, HTML/CSS)</li>
-                        <li>Tools: Canva, Picsart, Publisher, Illustrator</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Experience Section -->
-        <section id="experience" class="section">
-            <div class="floating-element large"></div>
-            <div class="floating-element medium"></div>
-            <div class="floating-element small"></div>
-            <h2 class="section-title fade-in">Professional Experience</h2>
-            <p class="section-subtitle fade-in">A proven track record of excellence across diverse industries and roles</p>
-            
-            <div class="timeline">
-                <div class="timeline-item slide-in-left">
-                    <div class="timeline-content">
-                        <div class="timeline-title">Customer Service Representative (Financial Account)</div>
-                        <div class="timeline-company">Teleperformance Makati</div>
-                        <div class="timeline-date">June 2022 - March 2023</div>
-                        <div class="timeline-description">Acting Subject Matter Expert, created reports using Excel, and handled transaction inquiries and fraud disputes.</div>
-                    </div>
-                </div>
-                
-                <div class="timeline-item slide-in-right">
-                    <div class="timeline-content">
-                        <div class="timeline-title">Technical Support Representative (Consumer Tech and Telco Account)</div>
-                        <div class="timeline-company">IQOR Santa Rosa</div>
-                        <div class="timeline-date">March 2023 - Sept 2023</div>
-                        <div class="timeline-description">Recognized as Top 1 Sales Agent for outstanding performance. Delivered exceptional customer support and troubleshooting through calls and emails for technical and billing inquiries.</div>
-                    </div>
-                </div>
-                
-                <div class="timeline-item slide-in-left">
-                    <div class="timeline-content">
-                        <div class="timeline-title">Inbound Sales Representative (B2B Telco Account)</div>
-                        <div class="timeline-company">Alorica Cubao</div>
-                        <div class="timeline-date">April 2024 - Nov 2024</div>
-                        <div class="timeline-description">Handled billing, troubleshooting, and sales inquiries. Awarded by the client as top sales and best Customer Service Representative (June-July).</div>
-                    </div>
-                </div>
-                
-                <div class="timeline-item slide-in-right">
-                    <div class="timeline-content">
-                        <div class="timeline-title">Lead Verification Specialist (Loan Account)</div>
-                        <div class="timeline-company">Balboa Digital</div>
-                        <div class="timeline-date">Oct 2024 - Dec 2024</div>
-                        <div class="timeline-description">Project-based WFH. Used Hubspot CRM for lead generation and appointment setting.</div>
-                    </div>
-                </div>
-                
-                <div class="timeline-item slide-in-left">
-                    <div class="timeline-content">
-                        <div class="timeline-title">Customer Service Representative (Seasonal WFH Healthcare Account)</div>
-                        <div class="timeline-company">Concentrix</div>
-                        <div class="timeline-date">Dec 2024 - Mar 2025</div>
-                        <div class="timeline-description">Processed orders for members and handled inquiries about claims and benefits.</div>
-                    </div>
-                </div>
-                
-                <div class="timeline-item slide-in-right">
-                    <div class="timeline-content">
-                        <div class="timeline-title">General Administrative Virtual Assistant (Part-time Freelance)</div>
-                        <div class="timeline-company">MGE Custom Embroidery and Printing</div>
-                        <div class="timeline-date">June 2025 – July 2025</div>
-                        <div class="timeline-description">
-                            Handled customer communication (calls, emails, and SMS), order tracking, and quote invoicing using DecoNetwork.<br>
-                            Managed inboxes, client files, and scheduling via Google Workspace.<br>
-                            Content creation, social media scheduling, and SEO-related admin tasks.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Certificates Section -->
-        <section id="certificates" class="section">
-            <h2 class="section-title fade-in">Professional Certifications</h2>
-            <p class="section-subtitle fade-in">Continuous learning and professional development to deliver exceptional value</p>
-            
-            <div class="certificates-grid">
-                <!-- Initial visible certificates -->
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-user-tie"></i>
-                    </div>
-                    <div class="certificate-title">Working as a Virtual Assistant</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Comprehensive certification demonstrating proficiency in virtual assistant skills, client support, and remote work best practices. Covers essential VA competencies and industry standards.</div>
-                    <a href="https://drive.google.com/file/d/1iD428AoMuxZQRdH2PQ7LeH57ijvC2YA5/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-                
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <div class="certificate-title">Introduction to Zoho CRM</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Professional certification in Zoho CRM management, client relationship tracking, and business process automation. Demonstrates advanced CRM administration skills.</div>
-                    <a href="https://drive.google.com/file/d/1klcxc_WhsPi8mgwvinW-d92WYHeQYeXj/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-                
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-tasks"></i>
-                    </div>
-                    <div class="certificate-title">Roles and Responsibilities of Virtual Assistants</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Comprehensive certification covering the essential roles, responsibilities, and best practices for virtual assistants. Demonstrates deep understanding of VA industry standards and client service excellence.</div>
-                    <a href="https://drive.google.com/file/d/1v4kM6ToMbr-nrYHZ6k8zIdLFaTLtY2nw/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-user-secret"></i>
-                    </div>
-                    <div class="certificate-title">How to Become an Executive Personal Assistant</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Certification covering advanced executive support, calendar and travel management, professional communication, and high-level organizational skills. Demonstrates expertise in supporting executives and managing confidential tasks.</div>
-                    <a href="https://drive.google.com/file/d/1hOhh5P3ArvQ52u-_Czc62oxfaEK2xLya/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-
-                <!-- Hidden certificates (initially) -->
-                <div class="certificate-card scale-in hidden-cert">
-                    <div class="certificate-icon">
-                        <i class="fas fa-home"></i>
-                    </div>
-                    <div class="certificate-title">Introduction to Estate Agents</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Certification covering the fundamentals of estate agency, property management, and real estate best practices. Demonstrates knowledge in property sales, client relations, and industry standards.</div>
-                    <a href="https://drive.google.com/file/d/1sTnzMlytO6BqR0vjhVNi5OZ6zAQc7YsC/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in hidden-cert">
-                    <div class="certificate-icon">
-                        <i class="fas fa-clipboard-list"></i>
-                    </div>
-                    <div class="certificate-title">Administrative Support</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Comprehensive certification in administrative support, office management, and organizational skills. Covers document management, scheduling, communication, and efficient office operations to support business productivity.</div>
-                    <a href="https://drive.google.com/file/d/1gOZK5WdX9cHM104fuy_uSoAZDCsxwhgE/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in hidden-cert">
-                    <div class="certificate-icon">
-                        <i class="fas fa-crown"></i>
-                    </div>
-                    <div class="certificate-title">Executive Assistant Mastery</div>
-                    <div class="certificate-issuer">Alison (CPD Certified)</div>
-                    <div class="certificate-description">Advanced certification demonstrating mastery in executive assistance, strategic support, and high-level business operations. Covers leadership communication, project management, and executive office administration.</div>
-                    <a href="https://drive.google.com/file/d/1PG0rDB9Ab64O-Aa266CFTig3cUiA79DX/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Certificate
-                    </a>
-                </div>
-            </div>
-
-            <!-- Show More/Less Button -->
-            <div class="show-more-container">
-                <button id="showMoreCerts" class="show-more-btn">
-                    <span class="show-more-text">Show More</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- Achievements Section -->
-        <section id="achievements" class="section">
-            <h2 class="section-title fade-in">Achievements & Awards</h2>
-            <p class="section-subtitle fade-in">Recognition for outstanding performance and commitment to excellence</p>
-            
-            <div class="certificates-grid">
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <div class="certificate-title">Top QA Score</div>
-                    <div class="certificate-issuer">Teleperformance</div>
-                    <div class="certificate-description">Achieved the highest quality assurance score, demonstrating a commitment to excellence and high-quality customer service.</div>
-                    <a href="https://drive.google.com/file/d/1blgjkPnSX6YjEWe-J5-cPeLz4RgTn_78/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Award
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <div class="certificate-title">Top 1 Agent (Kroger LOB)</div>
-                    <div class="certificate-issuer">Teleperformance</div>
-                    <div class="certificate-description">Recognized as the top-performing agent for the Kroger line of business, excelling in service and performance metrics.</div>
-                    <a href="https://drive.google.com/file/d/1s2fd1jr2TM9fo7PAQGmmhHb6KEZzy4Sq/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Award
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <div class="certificate-title">Top 1 Agent (FSV LOB)</div>
-                    <div class="certificate-issuer">Teleperformance</div>
-                    <div class="certificate-description">Awarded as the #1 agent for the Financial Services line of business, showcasing exceptional skill in a demanding environment.</div>
-                    <a href="https://drive.google.com/file/d/182AU8JgVGPDCwBpqYTEvXRyKKhocoUAZ/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Award
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <div class="certificate-title">Top 1 Agent</div>
-                    <div class="certificate-issuer">IQOR</div>
-                    <div class="certificate-description">Recognized as the top agent at IQOR for outstanding sales performance and exceptional customer support for technical and billing inquiries.</div>
-                    <a href="https://drive.google.com/file/d/1hJMBshiY814R7LjAsQxrDpNyKH9208v8/view?usp=drive_link" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Award
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Graphic Design Credentials Section -->
-        <section id="graphic-design" class="section">
-            <h2 class="section-title fade-in">Graphic Design Credentials</h2>
-            <p class="section-subtitle fade-in">Showcasing creative works for clients and personal projects using a variety of design tools</p>
-            <div class="portfolio-grid">
-                <!-- Initial visible items (2) -->
-                <!-- Hydro Sonic -->
-                <div class="certificate-card scale-in">
-                    <img src="hydrosonic.png" alt="Hydro Sonic Branding" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-tint"></i>
-                    </div>
-                    <div class="certificate-title">Hydro Sonic Branding</div>
-                    <div class="certificate-issuer">Client Project</div>
-                    <div class="certificate-description">Branding for a water refilling station, including logo design.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Canva, Microsoft Publisher, Adobe Illustrator (logo)</div>
-                    <a href="https://drive.google.com/file/d/1n9qmh0ZP8C24rXXfV3W9vgSxsd5L3HsR/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-                <!-- Fido Facters -->
-                <div class="certificate-card scale-in">
-                    <img src="factersinterface.png" alt="Fido Facters App Design" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-dog"></i>
-                    </div>
-                    <div class="certificate-title">Fido Facters App Design</div>
-                    <div class="certificate-issuer">Academic Collaboration</div>
-                    <div class="certificate-description">Fact-checking application design for academic work.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Canva</div>
-                    <a href="https://drive.google.com/file/d/10isFxWb2Jh5vk4hGsGLyMYzaEQrHLt2n/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-
-                <!-- Hidden items (4) -->
-                <div class="certificate-card scale-in hidden-design">
-                    <!-- Carl's Cream -->
-                    <img src="carlscream.png" alt="Carl's Cream Branding" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-ice-cream"></i>
-                    </div>
-                    <div class="certificate-title">Carl's Cream Branding</div>
-                    <div class="certificate-issuer">Client Project</div>
-                    <div class="certificate-description">Branding and design for an ice cream business.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Microsoft Publisher, Canva</div>
-                    <a href="https://drive.google.com/file/d/1jWJl3w4oowvRAlYI6C4aDVhMeK_aW8_p/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-                <div class="certificate-card scale-in hidden-design">
-                    <!-- Facters Logo -->
-                    <img src="facterslogo.png" alt="Facters Logo Design" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-certificate"></i>
-                    </div>
-                    <div class="certificate-title">Facters Logo</div>
-                    <div class="certificate-issuer">Logo Design</div>
-                    <div class="certificate-description">Logo for Facters, a fact-checking app.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Picsart</div>
-                    <a href="https://drive.google.com/file/d/1NC7WezY-dk7sTj1-Bbg_2V86VMm286d6/view?usp=drive_link" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-                <div class="certificate-card scale-in hidden-design">
-                    <!-- Pandy -->
-                    <img src="pandy.png" alt="Pandy Brochure Design" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-cookie-bite"></i>
-                    </div>
-                    <div class="certificate-title">Pandy Brochure</div>
-                    <div class="certificate-issuer">Client Project</div>
-                    <div class="certificate-description">Brochure design for a newly launched cookie business.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Microsoft Publisher</div>
-                    <a href="https://drive.google.com/file/d/1e9WFvYdje9Wx3X9RKyaSI177S0tOxM2R/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-                <div class="certificate-card scale-in hidden-design">
-                    <!-- Trub Kicks -->
-                    <img src="trublogo.png" alt="Trub Kicks Logo Design" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.75rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    <div class="certificate-icon">
-                        <i class="fas fa-shoe-prints"></i>
-                    </div>
-                    <div class="certificate-title">Trub Kicks Social Media Design</div>
-                    <div class="certificate-issuer">Personal Business Project</div>
-                    <div class="certificate-description">Social media graphics for our small shoe reselling business page.</div>
-                    <div class="certificate-description"><strong>Tools:</strong> Picsart</div>
-                    <a href="https://drive.google.com/file/d/1cutagw4s2mjYazmv9ajN4yWnFub32Q1d/view?usp=sharing" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i>
-                        View Work
-                    </a>
-                </div>
-            </div>
-
-            <!-- Show More/Less Button -->
-            <div class="show-more-container">
-                <button id="showMoreDesign" class="show-more-btn">
-                    <span class="show-more-text">Show More</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- Social Media Management Section -->
-        <section id="social-media" class="section">
-            <h2 class="section-title fade-in">Social Media Management</h2>
-            <p class="section-subtitle fade-in">Pages and campaigns managed, including content creation, branding, and community engagement</p>
-            <div class="portfolio-grid">
-                <!-- Initial visible items (2) -->
-                <!-- ShadesOfYou -->
-                <div class="certificate-card scale-in">
-                    <div class="certificate-title">ShadesOfYou</div>
-                    <div class="certificate-issuer">Awareness Campaign</div>
-                    <div class="certificate-description">A page dedicated to raising awareness about colorism and empowering people to love their own skin and be confident in their authentic selves.</div>
-                    <div class="social-media-followers"><i class="fas fa-users"></i> 454 followers</div>
-                    <div class="social-media-images">
-                        <img src="ShadesOfYou.png" alt="ShadesOfYou Page Screenshot" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;margin-bottom:0.5rem;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                        <img src="ShadesOfYouPost.png" alt="ShadesOfYou Sample Post" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    </div>
-                    <a href="https://theshadesofyou.wixsite.com/campaign" target="_blank" class="certificate-btn" style="margin-top:0.75rem;">
-                        <i class="fas fa-globe"></i>
-                        Visit Wix Site
-                    </a>
-                </div>
-                <!-- SLG -->
-                <div class="certificate-card scale-in">
-                    <div class="certificate-title">South League Gaming (SLG)</div>
-                    <div class="certificate-issuer">Gaming Community Page</div>
-                    <div class="certificate-description">A gaming page created and managed with friends, focused on community engagement and gaming content.</div>
-                    <div class="social-media-followers"><i class="fas fa-users"></i> 397 followers</div>
-                    <div class="social-media-images">
-                        <img src="SLG.png" alt="SLG Page Screenshot" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    </div>
-                </div>
-
-                <!-- Hidden items (1) -->
-                <div class="certificate-card scale-in hidden-social">
-                    <!-- TRUB-aparrels -->
-                    <div class="certificate-title">TRUB-aparrels</div>
-                    <div class="certificate-issuer">Small Business Page</div>
-                    <div class="certificate-description">A business page for reselling OEM shoes, managed content, branding, and customer engagement.</div>
-                    <div class="social-media-followers"><i class="fas fa-thumbs-up"></i> 122 likes &nbsp; <i class="fas fa-users"></i> 113 followers</div>
-                    <div class="social-media-images">
-                        <img src="TRUB-Aparrels.png" alt="TRUB-aparrels Page Screenshot" class="zoomable" style="width:100%;max-width:320px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Show More/Less Button -->
-            <div class="show-more-container">
-                <button id="showMoreSocial" class="show-more-btn">
-                    <span class="show-more-text">Show More</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- Development Portfolio Section -->
-        <section id="development" class="section">
-            <h2 class="section-title fade-in">Development Portfolio</h2>
-            <p class="section-subtitle fade-in">A showcase of web applications, websites, and coding projects</p>
-            <div class="dev-portfolio-grid">
-                <!-- Initial visible projects -->
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon"><i class="fas fa-database"></i></div>
-                    <div class="certificate-title">PhilHealth Website</div>
-                    <div class="certificate-issuer">Full-Stack Project</div>
-                    <div class="certificate-description">
-                        A full-stack web application for PhilHealth member registration, dependent management, and secure account creation. Features robust CRUD, admin dashboard, PDF reporting, and a modern UI.
-                    </div>
-                    <a href="https://github.com/andrei13spot/philhealth_website" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i> View Project
-                    </a>
-                </div>
-
-                <div class="certificate-card scale-in">
-                    <div class="certificate-icon"><i class="fas fa-robot"></i></div>
-                    <div class="certificate-title">AI Prompt Generator Portfolio</div>
-                    <div class="certificate-issuer">AI/Frontend Project</div>
-                    <div class="certificate-description">
-                        A portfolio project demonstrating advanced prompt engineering and interactive web UI. Built with HTML and CSS, focused on creative AI prompt generation.
-                    </div>
-                    <a href="https://github.com/andrei13spot/ai-prompt-generator-portfolio" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i> View Project
-                    </a>
-                </div>
-
-                <!-- Hidden projects (initially) -->
-                <div class="certificate-card scale-in hidden-dev">
-                    <div class="certificate-icon"><i class="fas fa-globe"></i></div>
-                    <div class="certificate-title">The Freedom Geek Portfolio</div>
-                    <div class="certificate-issuer">Web Portfolio</div>
-                    <div class="certificate-description">
-                        A portfolio website for The Freedom Geek, highlighting web development, automation, and virtual assistant services with a modern layout and project showcases.
-                    </div>
-                    <a href="https://github.com/andrei13spot/theFreedomGeekportfolio" target="_blank" class="certificate-btn">
-                        <i class="fas fa-external-link-alt"></i> View Project
-                    </a>
-                </div>
-            </div>
-
-            <!-- Show More/Less Button -->
-            <div class="show-more-container">
-                <button id="showMoreDev" class="show-more-btn">
-                    <span class="show-more-text">Show More</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contact" class="section">
-            <h2 class="section-title fade-in">Let's Connect</h2>
-            <p class="section-subtitle fade-in">Ready to discuss how I can help your business grow and succeed</p>
-            
-            <div class="contact-grid">
-                <div class="contact-info slide-in-left">
-                    <h3>Get In Touch</h3>
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-phone"></i>
-                        </div>
-                        <div class="contact-details">
-                            <h4>Phone</h4>
-                            <p>+63 9657221807</p>
-                        </div>
-                    </div>
-                    
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-envelope"></i>
-                        </div>
-                        <div class="contact-details">
-                            <h4>Email</h4>
-                            <p>amphibians46@gmail.com</p>
-                        </div>
-                    </div>
-                    
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-map-marker-alt"></i>
-                        </div>
-                        <div class="contact-details">
-                            <h4>Location</h4>
-                            <p>Santa Mesa, Manila, Philippines</p>
-                        </div>
-                    </div>
-                    
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <a href="https://www.linkedin.com/in/john-andrei-nañola/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                        </div>
-                        <div class="contact-details">
-                            <h4>LinkedIn</h4>
-                            <p>John Andrei Nañola</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="contact-info slide-in-right">
-                    <h3>Why Choose Me?</h3>
-                    <ul class="skill-list">
-                        <li>Relationship-focused approach to every client interaction</li>
-                        <li>Proactive problem-solving and organizational skills</li>
-                        <li>Technical expertise in CRM and web development</li>
-                        <li>Creative solutions for process optimization</li>
-                        <li>Committed to long-term client success</li>
-                <li>Ready for remote, flexible, and global work</li>
-            </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- About Section (full width, grid layout, updated stats) -->
-        <section id="about" class="section">
-            <div class="floating-element large"></div>
-            <div class="floating-element medium"></div>
-            <div class="floating-element small"></div>
-            <h2 class="section-title fade-in">About Me</h2>
-            <p class="section-subtitle fade-in">A relationship-driven professional passionate about helping businesses grow through exceptional client support and technical expertise</p>
-            <div class="about-grid" style="display: grid; grid-template-columns: 1fr 1fr; align-items: center;">
-                <div class="about-image slide-in-left">
-                    <img src="aboutmepic.jpg" alt="John Andrei Nañola" />
-                    <div class="about-name-container">
-                        <h3 class="about-name">John Andrei Nañola</h3>
-                        <div class="name-underline"></div>
-                        <p class="about-title">Experienced CSR and an Aspiring Virtual Assistant with Versatility</p>
-                    </div>
-                </div>
-                <div class="about-content slide-in-right">
-                    <div class="about-text">
-                        <h3>Transforming Client Relationships</h3>
-                        <p>With over 2 years of experience in customer service, I specialize in building trust and delivering exceptional value to clients. My background spans from financial services to healthcare, giving me a unique perspective on diverse business needs.</p>
-                        <p>I thrive on solving complex problems, streamlining processes, and ensuring every client interaction leaves a lasting positive impression. My technical skills in web development and CRM management allow me to provide comprehensive support that goes beyond traditional virtual assistance.</p>
-                        <p><strong>As a Virtual Assistant, versatility is my greatest asset.</strong> I adapt quickly to new tools, industries, and challenges, whether it's managing social media, designing graphics, building web solutions, or supporting business operations. My multi-disciplinary skill set and eagerness to learn ensure I can deliver value in any environment, making me a reliable partner for your evolving business needs.</p>
-                    </div>
-                    <div class="about-stats">
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="2">0</div>
-                            <div class="stat-label">Years Experience</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="15">0</div>
-                            <div class="stat-label">Skills Mastered</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="6">0</div>
-                            <div class="stat-label">Certifications</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        </div>
-
-    <!-- Chat Button -->
-    <div class="chat-button" onclick="openChat()" title="Chat with me">
-        <i class="fas fa-comments"></i>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="loader"><p>Hello</p></div>
+<header class="nav">
+    <a href="index.html" class="logo">Andrei<b>.</b></a>
+    <nav aria-label="Main"><ul><li><a href="index.html" aria-current="page">Home</a></li><li><a href="work.html">Work</a></li><li><a href="skills.html">Skills</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+</header>
+<button class="menu-btn float-menu" data-menu aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+<aside class="drawer" aria-label="Menu">
+    <div>
+        <ul><li><a href="index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="skills.html">Skills</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
     </div>
+    <div class="small"><a href="https://www.linkedin.com/in/john-andrei-na%C3%B1ola/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/andrei13spot" target="_blank" rel="noopener">GitHub</a><a href="Nanola_Resume.pdf" target="_blank">Resume</a></div>
+</aside>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content" style="text-align: center; padding: 10px 0; color: var(--text-color);">
-            <p style="margin: 0;">© 2025 John Andrei Nañola. All rights reserved.</p>
-            <p style="margin: 5px 0 0 0; font-size: 0.9em;">Last updated: July 2025</p>
-        </div>
-    </footer>
-
-    <!-- Add modal/lightbox at end of body: -->
-    <div id="imageModal" class="image-modal">
-        <span class="close-modal">&times;</span>
-        <img class="modal-content" id="modalImg">
-        <div id="modalCaption"></div>
+<main id="main">
+<section class="hero">
+    <div class="photo"><img src="portrait.png" alt="John Andrei Nañola" width="900" height="1200" fetchpriority="high"></div>
+    <div class="hero-proof">
+        <a class="pcard" href="work.html#ai-search"><b>#1</b><span>AI search pick for my client's top seller question</span></a>
+        <a class="pcard" href="work.html#ai-search"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" pathLength="100"/><circle class="fg" cx="18" cy="18" r="15.5" pathLength="100"/></svg><span><b>25 to 96</b>Google speed score on mobile</span></a>
     </div>
+    <div class="role"><i>↘</i>Executive assistant,<br>SEO and AI automation</div>
+    <div class="marquee" aria-hidden="true"><span>Andrei Nañola · Andrei Nañola · Andrei Nañola · Andrei Nañola ·&nbsp;</span></div>
+    <h1 class="sr-only">John Andrei Nañola</h1>
+</section>
 
-    <script src="script.js"></script>
+<section class="statement">
+    <h2 class="reveal">I help businesses get found on Google and ChatGPT. Then I build the systems that handle the busy work behind them.</h2>
+    <div class="up">
+        <p>I've done SEO, web and automation work for 5 years. Right now I run the website, CRM and back office for a top 1% Coldwell Banker agent in Naples, Florida.</p>
+        <a class="round" href="work.html">See my work</a>
+    </div>
+</section>
+
+<section class="section" id="skills">
+    <h2 class="big-title up">What I'm good at, and <em>what it got done.</em></h2>
+    <div class="sk-list">
+        <a class="sk up" href="skills.html#ea" data-n="100+" data-s="closed sides, listing to closing"><h3>Executive assistance</h3><p>Coordinated <b>100+ closed sides</b>, from listing to closing.</p><span class="go" aria-hidden="true">→</span></a>
+        <a class="sk up" href="skills.html#seo" data-img="work/backlinks-after.jpg"><h3>SEO and AI search</h3><p>Got my client to <b>#1 in AI search</b> for "best realtor to sell a home in Golden Gate Estates".</p><span class="go" aria-hidden="true">→</span></a>
+        <a class="sk up" href="skills.html#automation" data-n="25 hrs" data-s="of manual work saved every week"><h3>AI automation</h3><p>Built AI agents that save about <b>25 hours of manual work</b> every week.</p><span class="go" aria-hidden="true">→</span></a>
+        <a class="sk up" href="skills.html#realestate" data-n="97%" data-s="of the overdue CRM queue cleared"><h3>Real estate operations</h3><p>Cleared <b>97% of a 4,851 contact</b> overdue queue in Follow Up Boss.</p><span class="go" aria-hidden="true">→</span></a>
+        <a class="sk up" href="skills.html#web" data-img="work/reyval.jpg"><h3>Web development</h3><p>Took a site's mobile speed score from <b>25 to 96</b>.</p><span class="go" aria-hidden="true">→</span></a>
+        <a class="sk up" href="skills.html#video" data-n="7x" data-s="more YouTube engaged views"><h3>Social media and video</h3><p>Grew YouTube engaged views <b>7x in a year</b> with real walkthroughs.</p><span class="go" aria-hidden="true">→</span></a>
+    </div>
+    <div class="center"><a class="pill-btn" href="skills.html">See all skills</a></div>
+</section>
+
+<section class="section soft" id="pictures">
+    <h2 class="big-title up">Don't just read it. <em>See it.</em></h2>
+    <div class="pics">
+        <figure class="pic wide up">
+            <div class="pair">
+                <div><span class="lbl">Before</span><img src="work/backlinks-before.jpg" alt="Semrush backlink audit before: 2K referring domains, 95% toxic" loading="lazy"></div>
+                <div><span class="lbl good">After</span><img src="work/backlinks-after.jpg" alt="Semrush backlink audit after the disavow: 54 referring domains" loading="lazy"></div>
+            </div>
+            <figcaption><b>Backlink cleanup.</b> 2K referring domains, 95% of them toxic. I disavowed 2,018 spam domains. 54 real ones are left.</figcaption>
+        </figure>
+        <figure class="pic up"><img src="work/article.jpg" alt="A published local guide about building rules in Golden Gate Estates" loading="lazy"><figcaption><b>Local content.</b> Guides people actually search for, like the county building rules for Golden Gate Estates.</figcaption></figure>
+        <figure class="pic up"><img src="work/smartcommute-result.jpg" alt="SmartCommute PH result: Antipolo to PITX route on a live map, 34 minutes, 74 pesos, 2 vehicle changes" loading="lazy"><figcaption><b>SmartCommute PH.</b> Our thesis app that plans Manila commutes by fare, crowds, floods and transfers.</figcaption></figure>
+        <figure class="pic up"><img src="work/reyval.jpg" alt="Reyval Properties website home page" loading="lazy"><figcaption><b>Reyval Properties.</b> A real estate site with lead capture and an AI chatbot.</figcaption></figure>
+        <figure class="pic up"><img src="work/elyuna.jpg" alt="ELYUNA hotels page with La Union resorts" loading="lazy"><figcaption><b>ELYUNA.</b> A La Union travel site with hotel and tour booking, saved trips and accounts.</figcaption></figure>
+        <figure class="pic wide up">
+            <div class="phones">
+                <img src="work/spentrify-2.jpg" alt="Spentrify reads a bank text and asks how to categorize a PHP 450 purchase" loading="lazy">
+                <img src="work/spentrify-3.jpg" alt="Spentrify insights screen with weekly trend and spending alerts" loading="lazy">
+                <img src="work/spentrify-1.jpg" alt="Spentrify log in screen" loading="lazy">
+            </div>
+            <figcaption><b>Spentrify on Android.</b> A bank text comes in and the app asks what it was for. Then it spots patterns, overspending and odd charges for you.</figcaption>
+        </figure>
+    </div>
+    <div class="center"><a class="pill-btn" href="work.html">See all the work</a></div>
+</section>
+
+<div class="toolbelt" aria-label="Tools I use"><div class="track"><span>Claude</span><span>Grok</span><span>ChatGPT</span><span>Higgsfield</span><span>Semrush</span><span>Search Console</span><span>WordPress</span><span>Follow Up Boss</span><span>Python</span><span>Apify</span><span>ffmpeg</span><span>GA4</span><span>MCP</span><span>ShowingTime</span><span>Claude</span><span>Grok</span><span>ChatGPT</span><span>Higgsfield</span><span>Semrush</span><span>Search Console</span><span>WordPress</span><span>Follow Up Boss</span><span>Python</span><span>Apify</span><span>ffmpeg</span><span>GA4</span><span>MCP</span><span>ShowingTime</span></div></div>
+
+<section class="section soft">
+    <h2 class="big-title up">Ask AI for a realtor in Golden Gate Estates. <em>My client comes up first.</em></h2>
+    
+<div class="fgrid">
+    <div class="chat up">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="q">Who's the best realtor to sell a home in Golden Gate Estates, Naples FL?</div>
+        <div class="a">Here are a few strong options based on reviews and local sales:
+            <ol>
+                <li class="me"><b>My client</b>, Coldwell Banker Realty. Top 1% agent, 5.0 stars on Zillow with Golden Gate Estates reviews. Speaks English and Spanish.</li>
+                <li><span class="blur" aria-hidden="true">Another agent name</span>, brokerage</li>
+                <li><span class="blur" aria-hidden="true">Another agent name</span>, brokerage</li>
+            </ol>
+        </div>
+        <small>Recreated from a real AI search test. Other agents are blurred.</small>
+    </div>
+    <div class="up">
+        <div class="kpis">
+            <div class="hl"><b>#1</b><span>in AI search for "best realtor to sell a home in Golden Gate Estates"</span></div>
+            <div class="hl"><b>Top 2</b><span>in ChatGPT for Golden Gate Estates and Spanish seller searches</span></div>
+            <div><b data-count="70" data-pre="+" data-suf="%">+70%</b><span>more Google clicks a day</span></div>
+            <div><b>2.0%</b><span>Google click rate, up from 1.1%</span></div>
+            <div><b data-count="112">112</b><span>pages indexed on Google</span></div>
+            <div><b data-count="118">118</b><span>articles written and published</span></div>
+        </div>
+        <div class="tags"><p>What I did</p><div><span>Wrote an llms.txt fact sheet</span><span>Added schema to every page</span><span>Fixed 13 pages of claims</span><span>Linked 10 verified profiles</span><span>Reviews from 9 to 45</span><span>Built a Spanish section</span></div></div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+    <h2 class="big-title up">A slow site made fast. <em>From 25 to 96.</em></h2>
+    
+<div class="speed">
+    <div class="speed-nums up">
+        <div><b>25 to 96</b><span>Mobile speed score</span></div>
+        <div><b>69 to 98</b><span>Desktop speed score</span></div>
+        <div><b>100</b><span>SEO, accessibility and best practices</span></div>
+    </div>
+    <div class="shots">
+        <figure class="shot good up"><figcaption><span class="tag">After</span>Mobile</figcaption><img src="proof/mobile-after.png" alt="PageSpeed mobile after: performance 96, accessibility 100, best practices 100, SEO 100" loading="lazy"></figure>
+        <figure class="shot good up"><figcaption><span class="tag">After</span>Desktop</figcaption><img src="proof/desktop-after.png" alt="PageSpeed desktop after: performance 98, accessibility 100, best practices 100, SEO 100" loading="lazy"></figure>
+        <figure class="shot up"><figcaption><span class="tag">Before</span>Mobile</figcaption><img src="proof/mobile-before.png" alt="PageSpeed mobile before: performance 25, accessibility 92, best practices 100, SEO 92" loading="lazy"></figure>
+        <figure class="shot up"><figcaption><span class="tag">Before</span>Desktop</figcaption><img src="proof/desktop-before.png" alt="PageSpeed desktop before: performance 69, accessibility 89, best practices 100, SEO 92" loading="lazy"></figure>
+    </div>
+    <small>Real Google PageSpeed Insights screenshots, cropped to the scores.</small>
+</div>
+
+    <div class="center"><a class="pill-btn" href="work.html">All work and numbers</a></div>
+</section>
+
+
+</main>
+<div class="peek" id="peek" aria-hidden="true"><img alt=""><div><b></b><span></span></div></div>
+
+<footer class="footer">
+    <h2 class="up"><img src="headshot.jpg" alt="">Let's work<br>together</h2>
+    <div class="fline"><a class="round" href="mailto:amphibians46@gmail.com">Say hi</a></div>
+    <div class="links">
+        <a class="pill-btn" href="mailto:amphibians46@gmail.com">amphibians46@gmail.com</a>
+        <a class="pill-btn" href="tel:+639657221807">+63 965 722 1807</a>
+    </div>
+    <div class="meta">
+        <div><b>UPDATED</b>December 2026</div>
+        <div><b>FIND ME</b><a href="https://www.linkedin.com/in/john-andrei-na%C3%B1ola/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/andrei13spot" target="_blank" rel="noopener">GitHub</a> · <a href="Nanola_Resume.pdf" target="_blank">Resume</a></div>
+    </div>
+</footer>
+<script src="script.js"></script>
 </body>
 </html>
